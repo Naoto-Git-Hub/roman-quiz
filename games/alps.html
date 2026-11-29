@@ -168,7 +168,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; }
     <div class="diff">
       <button type="button" class="dbtn" data-d="easy" style="--cc:var(--c3)"><b>やさしい</b><small>ゆっくり進む。ぶつかっても1〜2頭</small><em id="best-easy"></em></button>
       <button type="button" class="dbtn" data-d="normal" style="--cc:var(--c2)"><b>ふつう</b><small>ぶつかると2〜4頭はぐれる</small><em id="best-normal"></em></button>
-      <button type="button" class="dbtn" data-d="hard" style="--cc:var(--c1)"><b>むずかしい</b><small>速い・多い・寒い。ぶつかると4〜7頭！</small><em id="best-hard"></em></button>
+      <button type="button" class="dbtn" data-d="hard" style="--cc:var(--c1)"><b>むずかしい</b><small>速い・多い・寒い。ぶつかると3〜6頭！</small><em id="best-hard"></em></button>
     </div>
   </section>
 
@@ -234,7 +234,7 @@ const PHASES = [
 const DIFFS = {
   easy:   { name: "やさしい",   speed: .85, spawn: 1.3, dmg: [1, 2], drain: .6,  inv: 2.0, items: 1.4, chase: 1.35 },
   normal: { name: "ふつう",     speed: 1,   spawn: 1,   dmg: [2, 4], drain: 1,   inv: 1.5, items: 1,   chase: 1.55 },
-  hard:   { name: "むずかしい", speed: 1.22, spawn: .68, dmg: [4, 7], drain: 1.55, inv: 0.9, items: .6, chase: 1.8 },
+  hard:   { name: "むずかしい", speed: 1.2, spawn: .7, dmg: [3, 6], drain: 1.5, inv: 1.0, items: .65, chase: 1.75 },
 };
 const HAZARDS = ["rock", "snowball", "fall", "gaul", "gaulrun", "bounce"];
 
@@ -353,7 +353,12 @@ function update(dt) {
 
   // 出現
   s.nextSpawn -= dt;
-  if (s.nextSpawn <= 0 && prog < .985) { spawn(p); s.nextSpawn = rand(p.spawn[0], p.spawn[1]) * s.d.spawn; }
+  if (s.nextSpawn <= 0 && prog < .985) {
+    spawn(p);
+    // ジャンプ1回（約0.75秒）でかならずよけられるよう、最低限の間隔をあける
+    const fast = ["gaulrun", "snowball", "bounce"].includes(s.objs[s.objs.length - 1].kind);
+    s.nextSpawn = Math.max(0.88, rand(p.spawn[0], p.spawn[1]) * s.d.spawn) + (fast ? 0.3 : 0);
+  }
 
   // 動き・当たり判定
   const me = [PX - 34, s.py - 62, 68, 56];
