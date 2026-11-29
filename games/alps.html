@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>象とアルプスこえ</title>
+<meta name="description" content="ハンニバルの象37頭を、雪のアルプスをこえてイタリアまで連れていくミニゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* Layout: 雪山の水色背景。上にHUD（象の数・食料・あたたかさ）、まん中にゲーム画面、下に旅の地図。 */
+:root {
+  --bg: #DCEFFF;
+  --dot: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #2B2545;
+  --muted: #625C7E;
+  --line: #2B2545;
+  --soft: #F2F6FC;
+  --c1: #FF6F91;
+  --c2: #FFC23D;
+  --c3: #3FCDA0;
+  --c4: #5BA8FF;
+  --food: #FFB23D;
+  --warm: #FF6F5C;
+  --display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --emoji: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+  color: var(--ink); font-family: var(--display); font-weight: 500; font-size: 16px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.topnav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; font-weight: 700; }
+.topnav a { color: var(--ink); text-decoration: none; background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 2px 14px; box-shadow: 2px 2px 0 var(--line); }
+
+header.mast { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.pre { font-weight: 800; font-size: 15px; letter-spacing: 0.08em; background: var(--ink); color: var(--bg); padding: 2px 14px; border-radius: 999px; }
+.mast h1 { margin: 0; font-weight: 800; font-size: clamp(32px, 9vw, 52px); line-height: 1.25; }
+.mast h1 span { display: inline-block; color: var(--ch); -webkit-text-stroke: 1.5px var(--line); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--line); }
+.mast h1 span:nth-child(4n+1) { --ch: var(--c4); transform: rotate(-4deg); }
+.mast h1 span:nth-child(4n+2) { --ch: var(--c2); transform: translateY(-3px) rotate(3deg); }
+.mast h1 span:nth-child(4n+3) { --ch: var(--c3); transform: rotate(-2deg); }
+.mast h1 span:nth-child(4n+4) { --ch: var(--c1); transform: translateY(2px) rotate(4deg); }
+.sub { margin: 0; color: var(--muted); font-size: 14px; }
+
+.card { background: var(--surface); border: 3px solid var(--line); border-radius: 22px; box-shadow: 6px 6px 0 var(--line); padding: 20px clamp(14px, 4vw, 28px); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tag { align-self: flex-start; font-weight: 800; font-size: 13px; background: var(--c2); border: 2px solid var(--line); padding: 1px 12px; border-radius: 999px; }
+.rules { margin: 0; padding-left: 1.2em; }
+.rules li::marker { color: var(--c1); }
+.items { display: flex; flex-wrap: wrap; gap: 8px; }
+.items span { background: var(--soft); border-radius: 999px; padding: 2px 12px; font-size: 14px; font-weight: 700; }
+.items span i { font-style: normal; font-family: var(--emoji); margin-right: 4px; }
+.best { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+.btn {
+  font: inherit; font-weight: 800; font-size: 18px; cursor: pointer; align-self: center;
+  background: var(--c1); color: var(--ink); border: 3px solid var(--line); border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--line); padding: 10px 34px; transition: transform .1s, box-shadow .1s;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.btn:focus-visible { outline: 3px solid var(--c4); outline-offset: 3px; }
+.btn.sub { background: var(--surface); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+/* HUD */
+.hud { display: grid; grid-template-columns: auto 1fr 1fr; gap: 10px 16px; align-items: center; }
+@media (max-width: 520px) { .hud { grid-template-columns: 1fr 1fr; } .count { grid-column: 1 / -1; justify-self: center; } }
+.count { font-weight: 800; font-size: 24px; display: flex; align-items: center; gap: 6px; background: var(--soft); border: 3px solid var(--line); border-radius: 999px; padding: 0 16px; font-variant-numeric: tabular-nums; }
+.count i { font-style: normal; font-family: var(--emoji); }
+.count.hit { animation: hit .5s; }
+@keyframes hit { 0%, 100% { background: var(--soft); } 30% { background: #FFC7C7; transform: scale(1.08); } }
+.gauge { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gauge .lbl { font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; }
+.gauge .lbl.low { color: #E8455F; }
+.bar { height: 16px; background: var(--soft); border: 3px solid var(--line); border-radius: 999px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 100%; border-radius: 999px; }
+#food-bar { background: var(--food); }
+#warm-bar { background: var(--warm); }
+
+/* ゲーム画面 */
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; border: 3px solid var(--line); border-radius: 18px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; background: #CFE8FF; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.toast {
+  position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(92%, 640px);
+  background: rgba(255, 255, 255, 0.95); border: 3px solid var(--line); border-radius: 16px; padding: 8px 14px;
+  font-size: clamp(12px, 2.2vw, 15px); line-height: 1.6; box-shadow: 3px 3px 0 var(--line);
+  pointer-events: none; transition: opacity .4s;
+}
+.toast b { display: block; font-size: clamp(14px, 2.6vw, 18px); }
+.toast.fade { opacity: 0; }
+.jump { width: 100%; font-size: 20px; padding: 12px; }
+.hint { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
+
+/* 旅の地図 */
+.map { position: relative; padding-top: 8px; }
+.track { height: 12px; background: var(--soft); border: 3px solid var(--line); border-radius: 999px; overflow: hidden; }
+.track > i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(-45deg, var(--c4) 0 10px, var(--c3) 10px 20px); }
+.marker { position: absolute; top: -18px; left: 0; transform: translateX(-50%); font-family: var(--emoji); font-size: 26px; transition: left .2s linear; }
+.places { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--muted); margin-top: 4px; }
+
+/* 結果 */
+.end { text-align: center; align-items: center; }
+.end .big { font-family: var(--emoji); font-size: 80px; line-height: 1.1; }
+.end h2 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.35; word-break: auto-phrase; }
+.end .score { font-weight: 800; font-size: 22px; }
+.badge { font-weight: 800; font-size: 20px; background: var(--c2); border: 3px solid var(--line); border-radius: 999px; padding: 2px 20px; box-shadow: 3px 3px 0 var(--line); }
+.fact { margin: 0; text-align: left; align-self: stretch; background: #FFF6D6; border: 2px dashed var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; }
+.fact b { display: inline-block; font-size: 12px; background: var(--c2); border: 2px solid var(--line); border-radius: 999px; padding: 0 10px; margin-right: 6px; }
+footer { text-align: center; color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="../">← メニューへ</a><a href="../history/hannibal.html">ハンニバルのお話を読む</a></nav>
+
+  <header class="mast">
+    <span class="pre">ハンニバルになって</span>
+    <h1 aria-label="象とアルプスこえ"><span>象</span><span>と</span><span>ア</span><span>ル</span><span>プ</span><span>ス</span><span>こ</span><span>え</span></h1>
+    <p class="sub">紀元前218年。37頭の象をつれて、雪の山をこえてイタリアへ！</p>
+  </header>
+
+  <!-- スタート -->
+  <section class="card" id="screen-start">
+    <span class="tag">あそびかた</span>
+    <ul class="rules">
+      <li><b>画面をタップ</b>（またはスペースキー）でジャンプ。長押しすると高くとぶよ。</li>
+      <li>岩や雪玉にぶつかると、象が何頭かはぐれてしまう。</li>
+      <li>食料とあたたかさが0になると、象がどんどん弱っていく。アイテムで回復しよう。</li>
+      <li>象が1頭でも残ってイタリアに着けばクリア！</li>
+    </ul>
+    <div class="items">
+      <span><i>🪨</i>岩：ジャンプでよけろ</span>
+      <span><i>⚪</i>雪玉：転がってくる</span>
+      <span><i>❗</i>上から岩が落ちてくる</span>
+      <span><i>🌾</i>食料</span>
+      <span><i>🔥</i>たき火：あたたまる</span>
+    </div>
+    <p class="best" id="best" hidden></p>
+    <button class="btn" type="button" id="btn-start">出発する！</button>
+  </section>
+
+  <!-- プレイ -->
+  <section class="card" id="screen-play" hidden>
+    <div class="hud">
+      <span class="count" id="count"><i aria-hidden="true">🐘</i>× <span id="count-num">37</span></span>
+      <div class="gauge"><span class="lbl" id="food-lbl"><span>🌾 食料</span><span id="food-num">100</span></span><div class="bar"><i id="food-bar"></i></div></div>
+      <div class="gauge"><span class="lbl" id="warm-lbl"><span>🔥 あたたかさ</span><span id="warm-num">100</span></span><div class="bar"><i id="warm-bar"></i></div></div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="ゲーム画面"></canvas>
+      <div class="toast fade" id="toast"></div>
+    </div>
+    <div class="map">
+      <div class="track"><i id="track-bar"></i></div>
+      <span class="marker" id="marker" aria-hidden="true">🐘</span>
+      <div class="places"><span>スペイン</span><span>ローヌ川</span><span>アルプス</span><span>イタリア</span></div>
+    </div>
+    <button class="btn jump" type="button" id="btn-jump">ジャンプ！</button>
+    <p class="hint">画面タップ・スペースキー・↑キーでもジャンプできます</p>
+  </section>
+
+  <!-- 結果 -->
+  <section class="card end" id="screen-end" hidden>
+    <div class="big" id="end-icon"></div>
+    <h2 id="end-title"></h2>
+    <span class="badge" id="end-badge"></span>
+    <p class="score" id="end-score"></p>
+    <p class="fact"><b>ほんとうの歴史では</b>ハンニバルは約15日でアルプスをこえたけれど、兵士の多くを失った。37頭の象もこのあとの冬の寒さと戦いでほとんどが死に、最後に残った1頭にハンニバル自身が乗って進んだと伝えられているよ。</p>
+    <div class="row">
+      <button class="btn" type="button" id="btn-retry">もう一回！</button>
+      <a class="btn sub" href="../history/hannibal.html" style="text-decoration:none">ハンニバルのお話を読む</a>
+    </div>
+  </section>
+
+  <footer>ゲーム中の説明は、古代の歴史家ポリュビオスやリウィウスの記録にもとづいています。</footer>
+</div>
+
+<script>
+const W = 960, H = 540, GROUND = 452, PX = 210;
+const DURATION = 80;           // 旅の長さ（秒）
+const START_ELEPHANTS = 37;
+const BEST_KEY = "alps-game-best";
+const EMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+
+// 旅のステージ（progress 0〜1）
+const PHASES = [
+  { at: 0, name: "ローヌ川をわたる", cap: "大きな川は、いかだに土をしいて地面のように見せ、象をこわがらせずに渡らせたよ。",
+    sky: ["#8FD3FF", "#E2F5FF"], ground: "#7FCB6A", line: "#5EA84C", cold: 1, spawn: [1.25, 1.9], kinds: { rock: 1, food: .5, fire: .2 } },
+  { at: .15, name: "山の民の待ちぶせ", cap: "がけの上から、山に住む人たちが岩を落としてきた！「❗」のマークに注意！",
+    sky: ["#9CC8F0", "#E6F0FA"], ground: "#8FB86E", line: "#6E9650", cold: 1.2, spawn: [1.0, 1.6], kinds: { rock: .6, fall: 1.2, food: .45, fire: .3 } },
+  { at: .4, name: "雪の峠", cap: "秋なのに、峠はもう雪。寒さで体がどんどん冷えるよ。たき火であたたまろう！",
+    sky: ["#B4C2DA", "#EEF3FA"], ground: "#F4F8FF", line: "#C9D6EA", cold: 2.4, snow: true, spawn: [0.95, 1.5], kinds: { snowball: 1.2, rock: .4, food: .45, fire: .7 } },
+  { at: .75, name: "がけくずれの下り道", cap: "道をふさぐ大岩は、火で熱してから酢をかけて、くだいて進んだと伝わるよ。",
+    sky: ["#A8D4F5", "#E8F5FF"], ground: "#B8A88E", line: "#958467", cold: 1.4, spawn: [0.9, 1.45], kinds: { rock: 1.2, fall: .6, food: .45, fire: .35 } },
+  { at: .92, name: "イタリアが見えた！", cap: "ハンニバルは山の上から広がるイタリアの平野を指さして、兵士たちをはげましたよ。",
+    sky: ["#FFD39A", "#FFF3DA"], ground: "#8ED37A", line: "#6BB35A", cold: .6, spawn: [1.4, 2.0], kinds: { food: .7 } },
+];
+
+const $ = (id) => document.getElementById(id);
+const cv = $("cv");
+const ctx = cv.getContext("2d");
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+cv.width = W * dpr; cv.height = H * dpr;
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+const screens = { start: $("screen-start"), play: $("screen-play"), end: $("screen-end") };
+function show(name) { for (const k in screens) screens[k].hidden = k !== name; }
+const rand = (a, b) => a + Math.random() * (b - a);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// 背景の山（くり返し模様）
+const FAR = [], NEAR = [];
+for (let x = 0; x < 1400; x += rand(140, 220)) FAR.push([x, rand(150, 250)]);
+for (let x = 0; x < 1200; x += rand(180, 260)) NEAR.push([x, rand(250, 330)]);
+
+let s = null, raf = 0, last = 0;
+
+function newGame() {
+  s = {
+    t: 0, elephants: START_ELEPHANTS, food: 100, warm: 100, starve: 0,
+    py: GROUND, vy: 0, onGround: true, holding: false,
+    objs: [], pops: [], flakes: [], inv: 0, shake: 0, nextSpawn: 1.6, phase: -1, scroll: 0, over: false,
+  };
+}
+
+function jumpPress() {
+  if (!s || s.over) return;
+  s.holding = true;
+  if (s.onGround) { s.vy = -860; s.onGround = false; }
+}
+function jumpRelease() {
+  if (!s) return;
+  s.holding = false;
+  if (s.vy < -360) s.vy = -360;   // 早く離すと低いジャンプ
+}
+
+function toast(p) {
+  const el = $("toast");
+  el.innerHTML = "";
+  const b = document.createElement("b"); b.textContent = "📍 " + p.name;
+  el.append(b, p.cap);
+  el.classList.remove("fade");
+  clearTimeout(toast.tm);
+  toast.tm = setTimeout(() => el.classList.add("fade"), 4200);
+}
+
+function pickKind(kinds) {
+  let sum = 0; for (const k in kinds) sum += kinds[k];
+  let r = Math.random() * sum;
+  for (const k in kinds) { r -= kinds[k]; if (r <= 0) return k; }
+  return "rock";
+}
+
+function spawn(p) {
+  const kind = pickKind(p.kinds);
+  const o = { kind, x: W + 60, y: GROUND, vy: 0, rot: 0 };
+  if (kind === "food") o.y = Math.random() < .55 ? GROUND - 170 : GROUND - 50;
+  if (kind === "fall") { o.x = W * rand(.72, 1.05); o.y = -60; o.landed = false; }
+  s.objs.push(o);
+}
+
+function hitbox(o) {
+  switch (o.kind) {
+    case "rock": return [o.x - 22, GROUND - 38, 44, 38];
+    case "snowball": return [o.x - 24, GROUND - 50, 48, 48];
+    case "fall": return [o.x - 22, o.y - 40, 44, 40];
+    case "food": return [o.x - 22, o.y - 44, 44, 44];
+    case "fire": return [o.x - 20, GROUND - 42, 40, 42];
+  }
+}
+const overlap = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+
+function lose(n, label) {
+  s.elephants = Math.max(0, s.elephants - n);
+  s.pops.push({ x: PX, y: s.py - 90, text: label || ("-" + n + "頭"), color: "#E8455F", life: 1.2 });
+  const c = $("count"); c.classList.remove("hit"); void c.offsetWidth; c.classList.add("hit");
+}
+
+function update(dt) {
+  s.t += dt;
+  const prog = Math.min(1, s.t / DURATION);
+  let pi = 0; for (let i = 0; i < PHASES.length; i++) if (prog >= PHASES[i].at) pi = i;
+  if (pi !== s.phase) { s.phase = pi; toast(PHASES[pi]); }
+  const p = PHASES[pi];
+  const speed = 300 + prog * 90;
+  s.scroll += speed * dt;
+
+  // 食料・あたたかさ
+  s.food = Math.max(0, s.food - 2.1 * dt);
+  s.warm = Math.max(0, s.warm - 1.5 * p.cold * dt);
+  if (s.food <= 0 || s.warm <= 0) {
+    s.starve += dt;
+    if (s.starve >= 1.4) { s.starve = 0; lose(1, s.food <= 0 ? "おなかペコペコ -1頭" : "さむい… -1頭"); }
+  } else s.starve = 0;
+
+  // 象のジャンプ
+  if (!s.onGround) {
+    s.vy += 2300 * dt;
+    s.py += s.vy * dt;
+    if (s.py >= GROUND) { s.py = GROUND; s.vy = 0; s.onGround = true; }
+  }
+  s.inv = Math.max(0, s.inv - dt);
+  s.shake = Math.max(0, s.shake - dt);
+
+  // 出現
+  s.nextSpawn -= dt;
+  if (s.nextSpawn <= 0 && prog < .985) { spawn(p); s.nextSpawn = rand(p.spawn[0], p.spawn[1]); }
+
+  // 動き・当たり判定
+  const me = [PX - 28, s.py - 52, 56, 48];
+  for (const o of s.objs) {
+    if (o.kind === "snowball") { o.x -= speed * 1.45 * dt; o.rot -= 8 * dt; }
+    else o.x -= speed * dt;
+    if (o.kind === "fall" && !o.landed) {
+      o.vy += 820 * dt; o.y += o.vy * dt;
+      if (o.y >= GROUND) { o.y = GROUND; o.landed = true; o.kind = "rock"; }
+    }
+    if (o.dead) continue;
+    if (!overlap(me, hitbox(o))) continue;
+    if (o.kind === "food") { o.dead = true; s.food = Math.min(100, s.food + 35); s.pops.push({ x: o.x, y: o.y - 50, text: "食料 +35", color: "#C77A00", life: 1 }); }
+    else if (o.kind === "fire") { o.dead = true; s.warm = Math.min(100, s.warm + 45); s.pops.push({ x: o.x, y: GROUND - 70, text: "ぽかぽか +45", color: "#E0503A", life: 1 }); }
+    else if (s.inv <= 0) {
+      o.dead = true;
+      lose(Math.floor(rand(2, 5)));
+      s.inv = 1.5; s.shake = .3;
+    }
+  }
+  s.objs = s.objs.filter((o) => !o.dead && o.x > -80);
+
+  // 雪
+  if (p.snow && Math.random() < dt * 40) s.flakes.push({ x: rand(0, W + 200), y: -10, v: rand(60, 130), r: rand(2, 4.5) });
+  for (const f of s.flakes) { f.y += f.v * dt; f.x -= (speed * .3 + 20) * dt; }
+  s.flakes = s.flakes.filter((f) => f.y < H && f.x > -10);
+  for (const q of s.pops) { q.y -= 40 * dt; q.life -= dt; }
+  s.pops = s.pops.filter((q) => q.life > 0);
+
+  if (s.elephants <= 0) return finish(false);
+  if (prog >= 1) return finish(true);
+  renderHud(prog);
+}
+
+function renderHud(prog) {
+  $("count-num").textContent = s.elephants;
+  $("food-bar").style.width = s.food + "%";
+  $("warm-bar").style.width = s.warm + "%";
+  $("food-num").textContent = Math.ceil(s.food);
+  $("warm-num").textContent = Math.ceil(s.warm);
+  $("food-lbl").classList.toggle("low", s.food < 25);
+  $("warm-lbl").classList.toggle("low", s.warm < 25);
+  $("track-bar").style.width = prog * 100 + "%";
+  $("marker").style.left = prog * 100 + "%";
+}
+
+function emoji(ch, x, y, size, flip, rot) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (rot) ctx.rotate(rot);
+  if (flip) ctx.scale(-1, 1);
+  ctx.font = size + "px " + EMOJI;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.fillText(ch, 0, 0);
+  ctx.restore();
+}
+
+function drawMountains(list, period, off, color, cap) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND);
+  for (let rep = -1; rep < 3; rep++) {
+    for (const [mx, top] of list) {
+      const x = mx + rep * period - (off % period);
+      ctx.lineTo(x - 130, GROUND);
+      ctx.lineTo(x, top);
+      ctx.lineTo(x + 130, GROUND);
+    }
+  }
+  ctx.lineTo(W, GROUND);
+  ctx.closePath();
+  ctx.fill();
+  if (!cap) return;
+  ctx.fillStyle = "#FFFFFF";
+  for (let rep = -1; rep < 3; rep++) {
+    for (const [mx, top] of list) {
+      const x = mx + rep * period - (off % period);
+      if (x < -150 || x > W + 150) continue;
+      const k = 0.28, hgt = (GROUND - top) * k;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x - 130 * k, top + hgt);
+      ctx.lineTo(x - 130 * k * .3, top + hgt * .8);
+      ctx.lineTo(x, top + hgt);
+      ctx.lineTo(x + 130 * k * .4, top + hgt * .75);
+      ctx.lineTo(x + 130 * k, top + hgt);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+}
+
+function draw() {
+  const p = PHASES[Math.max(0, s.phase)];
+  ctx.save();
+  if (s.shake > 0 && !reduceMotion) ctx.translate(rand(-6, 6), rand(-4, 4));
+  const g = ctx.createLinearGradient(0, 0, 0, GROUND);
+  g.addColorStop(0, p.sky[0]); g.addColorStop(1, p.sky[1]);
+  ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, GROUND + 10);
+  emoji(p.snow ? "☁️" : "☀️", 820, 120, 64);
+
+  drawMountains(FAR, 1400, s.scroll * .12, "#A9B6D6", true);
+  drawMountains(NEAR, 1200, s.scroll * .35, "#8395BE", p.snow || s.phase === 2 || s.phase === 1);
+
+  // 地面
+  ctx.fillStyle = p.ground; ctx.fillRect(-10, GROUND, W + 20, H - GROUND + 10);
+  ctx.fillStyle = p.line; ctx.fillRect(-10, GROUND, W + 20, 6);
+  ctx.fillStyle = p.line;
+  for (let x = -(s.scroll % 80); x < W; x += 80) ctx.fillRect(x, GROUND + 30, 36, 5);
+
+  // なかまの象（後ろをついてくる）
+  const followers = Math.min(4, s.elephants - 1);
+  for (let i = followers; i >= 1; i--) {
+    const bob = Math.abs(Math.sin(s.t * 6 + i)) * 4;
+    emoji("🐘", PX - 70 * i, GROUND + 4 - bob, 44, true);
+  }
+
+  // もの
+  for (const o of s.objs) {
+    if (o.kind === "rock") emoji("🪨", o.x, GROUND + 4, 46);
+    else if (o.kind === "snowball") {
+      ctx.save(); ctx.translate(o.x, GROUND - 25); ctx.rotate(o.rot);
+      ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#2B2545"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#D6E3F5"; ctx.beginPath(); ctx.arc(-8, -6, 7, 0, Math.PI * 2); ctx.arc(9, 8, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (o.kind === "fall") {
+      const near = 1 - Math.max(0, Math.min(1, (GROUND - o.y) / GROUND));
+      ctx.fillStyle = "rgba(43,37,69," + (0.15 + near * 0.35) + ")";
+      ctx.beginPath(); ctx.ellipse(o.x, GROUND + 4, 14 + near * 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+      emoji("❗", o.x, GROUND - 60, 30);
+      emoji("🪨", o.x, o.y + 4, 46);
+    } else if (o.kind === "food") {
+      emoji("🌾", o.x, o.y + Math.sin(s.t * 5 + o.x) * 4, 42);
+    } else if (o.kind === "fire") emoji("🔥", o.x, GROUND + 2, 44);
+  }
+
+  // ハンニバルの象
+  if (!(s.inv > 0 && Math.floor(s.t * 12) % 2 === 0)) {
+    const tilt = s.onGround ? Math.sin(s.t * 10) * .04 : -.12;
+    emoji("🐘", PX, s.py + 6, 70, true, tilt);
+  }
+
+  // 雪
+  ctx.fillStyle = "#FFFFFF";
+  for (const f of s.flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); }
+
+  // ポップ表示
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const q of s.pops) {
+    ctx.globalAlpha = Math.min(1, q.life * 1.5);
+    ctx.font = "800 26px " + getComputedStyle(document.body).fontFamily;
+    ctx.lineWidth = 5; ctx.strokeStyle = "#FFFFFF"; ctx.strokeText(q.text, q.x, q.y);
+    ctx.fillStyle = q.color; ctx.fillText(q.text, q.x, q.y);
+  }
+  ctx.globalAlpha = 1;
+
+  // 寒さ・空腹の警告
+  if (s.food <= 0 || s.warm <= 0) {
+    ctx.fillStyle = "rgba(232,69,95," + (0.12 + Math.abs(Math.sin(s.t * 6)) * 0.12) + ")";
+    ctx.fillRect(-10, -10, W + 20, H + 20);
+  }
+  ctx.restore();
+}
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  if (s && !s.over) { update(dt); if (!s.over) draw(); }
+  if (s && !s.over) raf = requestAnimationFrame(loop);
+}
+
+function startGame() {
+  newGame();
+  show("play");
+  renderHud(0);
+  $("toast").classList.add("fade");
+  cancelAnimationFrame(raf);
+  last = performance.now();
+  raf = requestAnimationFrame(loop);
+  $("stage").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+}
+
+function finish(win) {
+  s.over = true;
+  cancelAnimationFrame(raf);
+  const n = s.elephants;
+  if (win) {
+    const [icon, title, badge] = n >= 30 ? ["🏆", "象をほとんど守りぬいた！", "伝説の象つかい"]
+      : n >= 15 ? ["🏔️", "アルプスをこえてイタリアに到着！", "名将ハンニバル級"]
+      : ["😮‍💨", "なんとかイタリアに着いた…！", "がんばった象つかい"];
+    $("end-icon").textContent = icon;
+    $("end-title").textContent = title;
+    $("end-badge").textContent = badge;
+    $("end-score").textContent = "イタリアに着いた象：" + n + "頭 / " + START_ELEPHANTS + "頭";
+    try { const b = parseInt(localStorage.getItem(BEST_KEY), 10); if (isNaN(b) || n > b) localStorage.setItem(BEST_KEY, String(n)); } catch (e) {}
+  } else {
+    const km = Math.round(Math.min(1, s.t / DURATION) * 100);
+    $("end-icon").textContent = "🥶";
+    $("end-title").textContent = "象がいなくなってしまった…";
+    $("end-badge").textContent = "旅の " + km + "% まで進んだ";
+    $("end-score").textContent = "あとすこし！アイテムをうまく取ろう";
+  }
+  show("end");
+  renderBest();
+  $("btn-retry").focus({ preventScroll: true });
+}
+
+function renderBest() {
+  let b = null;
+  try { b = parseInt(localStorage.getItem(BEST_KEY), 10); } catch (e) {}
+  $("best").hidden = b === null || isNaN(b);
+  if (!$("best").hidden) $("best").textContent = "これまでの最高記録：象 " + b + "頭でイタリアに到着";
+}
+
+// 操作
+const stage = $("stage");
+stage.addEventListener("pointerdown", (e) => { e.preventDefault(); jumpPress(); });
+window.addEventListener("pointerup", jumpRelease);
+window.addEventListener("pointercancel", jumpRelease);
+const jb = $("btn-jump");
+jb.addEventListener("pointerdown", (e) => { e.preventDefault(); jumpPress(); });
+jb.addEventListener("click", (e) => e.preventDefault());
+document.addEventListener("keydown", (e) => {
+  if (screens.play.hidden) return;
+  if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); if (!e.repeat) jumpPress(); }
+});
+document.addEventListener("keyup", (e) => { if (e.code === "Space" || e.code === "ArrowUp") jumpRelease(); });
+document.addEventListener("visibilitychange", () => {
+  if (!s || s.over) return;
+  if (document.hidden) cancelAnimationFrame(raf);
+  else { last = performance.now(); raf = requestAnimationFrame(loop); }
+});
+
+$("btn-start").addEventListener("click", startGame);
+$("btn-retry").addEventListener("click", startGame);
+renderBest();
+</script>
+</body>
+</html>
