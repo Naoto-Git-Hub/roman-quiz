@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>ローマでうまれた ことばクイズ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* Layout: 空色の背景に、黒ふち＋ずらし影の「ステッカー」カードを1枚。4つの選択肢はそれぞれ色ちがい。 */
+:root {
+  --bg: #FFF4B8;          /* レモンイエロー */
+  --dot: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #2B2545;         /* こい紫がかった墨 */
+  --muted: #6C6688;
+  --line: #2B2545;
+  --soft: #F3F0FA;
+  --c1: #FF6F91;          /* いちごピンク */
+  --c2: #FFC23D;          /* ひまわり */
+  --c3: #3FCDA0;          /* ミント */
+  --c4: #5BA8FF;          /* ソーダ */
+  --ok: #17A673;
+  --ok-bg: #DDF7EC;
+  --ng: #E8455F;
+  --ng-bg: #FFE3E8;
+  --on-color: #2B2545;
+  --display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  --latin: "Fredoka", "M PLUS Rounded 1c", "Arial Rounded MT Bold", sans-serif;
+  --body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+}
+/* ダークモードでも常に明るい配色で表示する */
+:root { color-scheme: light; }
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+/* タイトル */
+header.mast { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.mast .pre {
+  font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: 0.1em;
+  background: var(--ink); color: var(--bg); padding: 2px 14px; border-radius: 999px;
+}
+.mast h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(34px, 9.5vw, 54px); line-height: 1.2; letter-spacing: 0.02em; }
+.mast h1 span { display: inline-block; color: var(--ch); -webkit-text-stroke: 1.5px var(--line); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--line); }
+.mast h1 span:nth-child(4n+1) { --ch: var(--c1); transform: rotate(-4deg); }
+.mast h1 span:nth-child(4n+2) { --ch: var(--c2); transform: translateY(-3px) rotate(3deg); }
+.mast h1 span:nth-child(4n+3) { --ch: var(--c3); transform: rotate(-2deg); }
+.mast h1 span:nth-child(4n+4) { --ch: var(--c4); transform: translateY(2px) rotate(4deg); }
+.mast .sub { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* カード */
+.card {
+  background: var(--surface);
+  border: 3px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 var(--line);
+  padding: 26px clamp(18px, 5vw, 32px);
+  display: flex; flex-direction: column; gap: 18px;
+}
+.tag {
+  align-self: flex-start; font-family: var(--display); font-weight: 800; font-size: 13px;
+  background: var(--c2); color: var(--on-color); border: 2px solid var(--line);
+  padding: 1px 12px; border-radius: 999px; letter-spacing: 0.06em;
+}
+
+/* スタート */
+.lead { margin: 0; font-size: 17px; }
+.sample { background: var(--soft); border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.sample .label { font-size: 12px; color: var(--muted); font-weight: 700; }
+.sample .eq { font-family: var(--latin); font-weight: 600; font-size: 20px; }
+.sample .eq small { font-family: var(--body); font-size: 14px; color: var(--muted); }
+.rules { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: 15px; }
+.rules li::marker { color: var(--c1); }
+.best { font-size: 14px; color: var(--muted); margin: 0; font-weight: 700; }
+
+/* 問題 */
+.progress { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.qnum { font-family: var(--display); font-weight: 800; font-size: 18px; }
+.qnum small { font-size: 13px; color: var(--muted); }
+.progress .right { display: flex; align-items: center; gap: 10px; }
+.score { font-size: 14px; font-weight: 700; color: var(--ok); font-variant-numeric: tabular-nums; }
+.bar { height: 12px; background: var(--soft); border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; border-radius: 999px; background: repeating-linear-gradient(-45deg, var(--c1) 0 10px, var(--c2) 10px 20px); transition: width .35s ease; }
+
+.word { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 8px 0 4px; }
+.word .pic {
+  --pc: var(--c2);
+  width: 112px; height: 112px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 60px; line-height: 1;
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  background: var(--pc); border: 3px solid var(--line); box-shadow: 4px 4px 0 var(--line);
+  margin-bottom: 10px;
+  animation: pop .35s ease-out;
+}
+@keyframes pop { from { transform: scale(.7) rotate(-8deg); } to { transform: scale(1) rotate(0); } }
+.word .en { font-family: var(--latin); font-weight: 700; font-size: clamp(36px, 10vw, 56px); line-height: 1.1; margin: 0; word-break: break-word; }
+.word .ja { margin: 0; color: var(--muted); font-weight: 700; }
+.ask { margin: 0; text-align: center; font-weight: 700; }
+
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .choices { grid-template-columns: 1fr; } }
+.choice {
+  --cc: var(--c1);
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  background: var(--surface); border: 3px solid var(--line); border-radius: 16px;
+  box-shadow: 4px 4px 0 var(--line);
+  padding: 10px 14px; display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center;
+  transition: transform .1s, box-shadow .1s, background .15s;
+}
+.choice:nth-child(2) { --cc: var(--c2); }
+.choice:nth-child(3) { --cc: var(--c3); }
+.choice:nth-child(4) { --cc: var(--c4); }
+.choice:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.choice:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.choice:focus-visible { outline: 3px solid var(--c4); outline-offset: 3px; }
+.choice .num {
+  grid-row: span 2; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; font-family: var(--latin); font-weight: 700;
+  background: var(--cc); color: var(--on-color); border: 2px solid var(--line);
+}
+.choice .la { font-family: var(--latin); font-weight: 600; font-size: 18px; line-height: 1.3; }
+.choice .gl { font-size: 14px; color: var(--muted); grid-column: 2; line-height: 1.4; }
+.choice:disabled { cursor: default; }
+.choice.correct { background: var(--ok-bg); border-color: var(--ok); }
+.choice.correct .num { background: var(--ok); }
+.choice.wrong { background: var(--ng-bg); border-color: var(--ng); }
+.choice.wrong .num { background: var(--ng); }
+.choice.dim { opacity: .45; box-shadow: none; }
+
+.feedback { background: var(--soft); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.verdict { font-family: var(--display); font-weight: 800; font-size: 22px; margin: 0; line-height: 1.4; }
+.verdict.ok { color: var(--ok); }
+.verdict.ng { color: var(--ng); }
+.story { margin: 0; }
+.rel { margin: 0; font-size: 14px; color: var(--muted); }
+.rel b { display: inline-block; font-size: 12px; background: var(--c3); color: var(--on-color); border-radius: 999px; padding: 0 10px; margin-right: 8px; }
+
+.btn {
+  font: inherit; font-family: var(--display); font-weight: 800; font-size: 17px; cursor: pointer; align-self: center;
+  background: var(--c1); color: var(--on-color); border: 3px solid var(--line); border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--line); padding: 10px 34px;
+  transition: transform .1s, box-shadow .1s;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.btn:focus-visible { outline: 3px solid var(--c4); outline-offset: 3px; }
+.btn.sub { background: var(--surface); color: var(--ink); }
+.btn.small { font-size: 13px; padding: 3px 14px; border-width: 2px; box-shadow: 2px 2px 0 var(--line); }
+.btn.small:hover { box-shadow: 3px 3px 0 var(--line); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.hint { font-size: 12px; color: var(--muted); margin: 0; text-align: center; }
+
+/* 結果 */
+.result-score { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.result-score .big { font-family: var(--latin); font-weight: 700; font-size: clamp(64px, 18vw, 96px); line-height: 1; color: var(--c1); -webkit-text-stroke: 2px var(--line); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--line); font-variant-numeric: tabular-nums; }
+.result-score .big small { font-size: 0.45em; color: var(--ink); -webkit-text-stroke: 0; text-shadow: none; }
+.result-score .roman { font-family: var(--latin); color: var(--muted); font-size: 14px; letter-spacing: 0.1em; }
+.rank { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.rank .badge { font-family: var(--display); font-weight: 800; font-size: 24px; background: var(--c2); color: var(--on-color); border: 3px solid var(--line); border-radius: 999px; padding: 2px 22px; box-shadow: 3px 3px 0 var(--line); }
+.rank .la { font-family: var(--latin); font-size: 13px; color: var(--muted); letter-spacing: 0.14em; }
+.rank p { margin: 0; }
+.review { display: flex; flex-direction: column; gap: 8px; }
+.review h3 { margin: 0; font-size: 15px; font-family: var(--display); font-weight: 800; }
+.review ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.review li { display: flex; gap: 4px 14px; flex-wrap: wrap; align-items: baseline; background: var(--soft); border-radius: 12px; padding: 6px 12px; }
+.review li .w { font-family: var(--latin); font-weight: 600; min-width: 7em; }
+.review li .o { color: var(--muted); font-size: 14px; min-width: 0; }
+
+footer { font-size: 12px; color: var(--muted); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <span class="pre">ローマでうまれた</span>
+    <h1 aria-label="ことばクイズ"><span>こ</span><span>と</span><span>ば</span><span>ク</span><span>イ</span><span>ズ</span></h1>
+    <p class="sub">いつもの言葉、じつは古代ローマ生まれかも？</p>
+  </header>
+
+  <!-- スタート -->
+  <section class="card" id="screen-start">
+    <span class="tag">あそびかた</span>
+    <p class="lead">英単語やカタカナ語のルーツをたどると、古代ローマの暮らしが見えてきます。4つの中から語源を選んでね。</p>
+    <div class="sample">
+      <span class="label">たとえば…</span>
+      <span class="eq">muscle（筋肉） ← musculus <small>（小さなネズミ）</small></span>
+    </div>
+    <ul class="rules">
+      <li>全<span id="total-count"></span>語からランダムに10問</li>
+      <li>答えるとローマのへぇ〜な小話が読めます</li>
+      <li>正解数で「見習いどれい」から「皇帝」まで称号が決まります</li>
+    </ul>
+    <p class="best" id="best" hidden></p>
+    <button class="btn" id="btn-start" type="button">はじめる！</button>
+  </section>
+
+  <!-- 問題 -->
+  <section class="card" id="screen-quiz" hidden>
+    <div class="progress">
+      <span class="qnum" id="q-num">第1問 <small>/ 10</small></span>
+      <div class="right">
+        <span class="score" id="q-score">正解 0</span>
+        <button class="btn sub small" id="btn-quit" type="button">タイトルへ</button>
+      </div>
+    </div>
+    <div class="bar"><i id="q-bar"></i></div>
+    <div class="word">
+      <div class="pic" id="q-pic" aria-hidden="true"></div>
+      <p class="en" id="q-word"></p>
+      <p class="ja" id="q-ja"></p>
+    </div>
+    <p class="ask">この言葉の語源はどれ？</p>
+    <div class="choices" id="q-choices"></div>
+    <div class="feedback" id="q-feedback" hidden>
+      <p class="verdict" id="q-verdict"></p>
+      <p class="story" id="q-story"></p>
+      <p class="rel" id="q-rel"></p>
+      <button class="btn" id="btn-next" type="button">次の問題へ</button>
+    </div>
+    <p class="hint">キーボードの 1〜4 で回答、Enter で次へ</p>
+  </section>
+
+  <!-- 結果 -->
+  <section class="card" id="screen-result" hidden>
+    <span class="tag">けっか発表</span>
+    <div class="result-score">
+      <span class="big" id="r-big"></span>
+      <span class="roman" id="r-roman"></span>
+    </div>
+    <div class="rank">
+      <span class="badge" id="r-rank-ja"></span>
+      <span class="la" id="r-rank-la"></span>
+      <p id="r-comment"></p>
+    </div>
+    <div class="review" id="r-review" hidden>
+      <h3>まちがえた言葉をおさらい</h3>
+      <ul id="r-list"></ul>
+    </div>
+    <div class="row">
+      <button class="btn" id="btn-retry" type="button">もう一回！</button>
+      <button class="btn sub" id="btn-home" type="button">タイトルへ</button>
+    </div>
+  </section>
+
+  <footer><a href="./" style="color:inherit;font-weight:700">← クイズ一覧へ</a><br>語源には諸説あるものも含みます。小話は代表的な説・伝承にもとづいています。</footer>
+</div>
+
+<script>
+// 問題データ: w=単語, ja=意味, a=正解の語源[ラテン語, 意味], d=ハズレ3つ, s=小話, rel=関連語
+const QUESTIONS = [
+  { w: "candidate", ja: "候補者", a: ["candidatus", "白い服を着た者"],
+    d: [["cantare", "歌う"], ["canis", "犬"], ["cardo", "蝶番"]],
+    s: "公職に立候補する者は、白く輝かせたトーガ（toga candida）を着て人々の目を引いた。白さは潔白さのアピールでもあった。",
+    rel: "candid（率直な）も同じ「白い・輝く」から" },
+  { w: "salary", ja: "給料", a: ["sal", "塩"],
+    d: [["salus", "健康・安全"], ["saltus", "跳躍"], ["solidus", "金貨"]],
+    s: "ローマ兵に支給された「塩を買うための手当（salarium）」が由来という説が有名。ただし確かな史料はなく、諸説ある。",
+    rel: "salad（塩をふった野菜）、sauce も sal から" },
+  { w: "money", ja: "お金", a: ["Moneta", "女神ユノ・モネタ"],
+    d: [["mons", "山"], ["monumentum", "記念碑"], ["Mercurius", "商業の神"]],
+    s: "カピトリヌスの丘にあったユノ・モネタ神殿の隣に造幣所が置かれた。そこで造られた貨幣が moneta と呼ばれるようになった。",
+    rel: "mint（造幣所）も同じ語源" },
+  { w: "palace", ja: "宮殿", a: ["Palatium", "パラティヌスの丘"],
+    d: [["palus", "杭"], ["pallium", "外套"], ["Pallas", "女神パラス"]],
+    s: "ローマ七丘のひとつパラティヌスの丘に、アウグストゥス以降の歴代皇帝が邸宅を構えた。丘の名前がそのまま「皇帝の住まい」を指すようになった。",
+    rel: "paladin（聖騎士）も「宮廷に仕える者」から" },
+  { w: "senate", ja: "元老院・上院", a: ["senex", "老人"],
+    d: [["sensus", "感覚"], ["signum", "しるし"], ["septem", "七"]],
+    s: "元老院（senatus）は文字どおり「長老たちの会議」。王政期の助言機関として始まり、共和政ローマの政治の中心になった。",
+    rel: "senior（年長者）も senex から" },
+  { w: "decimate", ja: "大量に殺す・激減させる", a: ["decimus", "10番目"],
+    d: [["decem viri", "十人委員"], ["decorare", "飾る"], ["declinare", "傾く"]],
+    s: "敗走や反乱を起こした部隊を10人ずつに分け、くじで選んだ1人を仲間に打ち殺させる刑罰（decimatio）があった。もとは「10人に1人」の意味。",
+    rel: "decimal（十進法の）も decem（10）から" },
+  { w: "veto", ja: "拒否権", a: ["veto", "私は禁じる"],
+    d: [["voto", "私は誓う"], ["video", "私は見る"], ["veni", "私は来た"]],
+    s: "平民を守る護民官は、元老院や政務官の決定に対して「Veto!」と一言いうだけで、それを止めることができた。",
+    rel: "veni（私は来た）はカエサルの「来た、見た、勝った」の一語目" },
+  { w: "ambition", ja: "野心・大志", a: ["ambitio", "歩き回ること"],
+    d: [["ambo", "両方"], ["amor", "愛"], ["anima", "息・魂"]],
+    s: "立候補者が市中を歩き回って票を頼む選挙運動が ambitio。行き過ぎた買収を取り締まる法律まで作られた。",
+    rel: "ambient（周囲の）も「周りを行く」から" },
+  { w: "Kaiser / Tsar", ja: "皇帝（ドイツ／ロシア）", a: ["Caesar", "カエサル"],
+    d: [["Augustus", "アウグストゥス"], ["Constantinus", "コンスタンティヌス"], ["Cato", "カトー"]],
+    s: "カエサルの家名は養子のアウグストゥスに受け継がれ、やがて皇帝の称号そのものになった。ドイツ語ではカイザー、ロシア語ではツァーリへ。",
+    rel: "帝王切開の英語 Caesarean section の由来は俗説とされる" },
+  { w: "emperor", ja: "皇帝", a: ["imperator", "勝利した将軍"],
+    d: [["princeps", "第一人者"], ["rex", "王"], ["pater", "父"]],
+    s: "imperator はもともと、大勝した将軍を兵士たちが歓呼して呼んだ称号。皇帝たちはこれを名前の一部として使った。ちなみに初代皇帝アウグストゥスは、自分を princeps（第一人者）と称した。",
+    rel: "empire（帝国）は imperium（命令権）から" },
+  { w: "July", ja: "7月", a: ["Julius", "ユリウス・カエサル"],
+    d: [["Juno", "女神ユノ"], ["Jupiter", "神々の王ユピテル"], ["Justinianus", "ユスティニアヌス帝"]],
+    s: "カエサルが行った暦の改革（ユリウス暦）を記念し、彼の生まれ月が Quintilis（5番目の月）から Julius に改名された。",
+    rel: "August（8月）はアウグストゥス、June（6月）は女神ユノから" },
+  { w: "September", ja: "9月", a: ["septem", "7"],
+    d: [["Septimius", "セプティミウス帝"], ["saeptum", "囲い"], ["serpens", "蛇"]],
+    s: "古いローマの暦は3月始まりだったため、9月は「7番目の月」だった。1月と2月が後から年の初めに置かれ、名前と順番がずれた。",
+    rel: "October は octo（8）、December は decem（10）" },
+  { w: "capital", ja: "首都・資本", a: ["caput", "頭"],
+    d: [["capere", "つかむ"], ["capra", "ヤギ"], ["campus", "野原"]],
+    s: "「頭」から「いちばん重要なもの」へと意味が広がった。capital punishment（死刑）は、もとは「頭（命）にかかわる刑罰」。",
+    rel: "captain（隊長）、chapter（章）も caput から" },
+  { w: "trivial", ja: "ささいな・ありふれた", a: ["trivium", "三叉路"],
+    d: [["triumviri", "三頭政治の三人"], ["tribus", "部族"], ["tributum", "税"]],
+    s: "3本の道が交わる場所には人が集まり、世間話が交わされた。「どこにでも転がっている話」が trivial の始まり。",
+    rel: "trivia（雑学）も同じ語源" },
+  { w: "census", ja: "国勢調査", a: ["censor", "戸籍を調べる公職"],
+    d: [["centum", "百"], ["centuria", "百人隊"], ["consul", "執政官"]],
+    s: "ケンソルは5年ごとに市民の財産を調べて等級を決め、さらに市民の風紀まで監督した。元老院議員を除名する権限すらあった。",
+    rel: "censor（検閲する）も同じ語源" },
+  { w: "sinister", ja: "不吉な・邪悪な", a: ["sinister", "左"],
+    d: [["sinus", "入り江"], ["silex", "火打ち石"], ["simia", "猿"]],
+    s: "ラテン語の sinister は「左」。左側に現れる兆しを凶とみなすギリシャ流の占いの影響で、「不吉な」という意味がついた。",
+    rel: "反対の dexter（右）からは dexterity（器用さ）" },
+  { w: "companion", ja: "仲間", a: ["com + panis", "一緒にパンを食べる者"],
+    d: [["com + pes", "一緒に歩く者"], ["com + domus", "同じ家に住む者"], ["com + navis", "同じ船に乗る者"]],
+    s: "パンを分け合う相手こそが仲間。ローマでは市民に穀物が配られ、詩人ユウェナリスは民衆が「パンと見世物」しか求めないと皮肉った。",
+    rel: "company（会社・仲間）も同じ語源" },
+  { w: "arena", ja: "闘技場・競技場", a: ["harena", "砂"],
+    d: [["ara", "祭壇"], ["arcus", "アーチ"], ["arma", "武器"]],
+    s: "コロッセウムなどの闘技場では、床に砂がまかれていた。剣闘士の足場を固め、流れた血を吸わせるためだった。",
+    rel: "arms（武器）は arma から" },
+  { w: "virtue", ja: "美徳", a: ["vir", "男"],
+    d: [["virus", "毒"], ["viridis", "緑"], ["via", "道"]],
+    s: "virtus はもともと「男らしさ」、とくに戦場での勇気を指した。ローマ人にとって最高の徳は、国のために勇敢に戦うことだった。",
+    rel: "virtual（事実上の）も「力をもつ」という virtus から" },
+  { w: "fanatic", ja: "熱狂的な人", a: ["fanum", "神殿"],
+    d: [["fama", "うわさ・名声"], ["flamma", "炎"], ["fatum", "運命"]],
+    s: "神殿で神がかりになり、我を忘れて熱狂する者が fanaticus と呼ばれた。",
+    rel: "fan（ファン）は fanatic を短くした言葉とされる" },
+  { w: "triumph", ja: "大勝利", a: ["triumphus", "凱旋式"],
+    d: [["tres viri", "三人の英雄"], ["Victoria", "勝利の女神"], ["laurus", "月桂樹"]],
+    s: "大勝した将軍は顔を赤く塗り、四頭立ての戦車で市内を行進した。後ろに立つ奴隷が「自分が人間であることを忘れるな」とささやいたと伝えられる。",
+    rel: "trump（切り札）も triumph から" },
+  { w: "mile", ja: "マイル", a: ["mille passus", "千歩"],
+    d: [["miles", "兵士"], ["milium", "キビ"], ["meta", "折り返し点"]],
+    s: "ローマの1パッスス（左右1歩ずつ）は約1.48メートル。その千倍が1ローマ・マイルで、街道には距離を刻んだ里程標が立っていた。",
+    rel: "million（百万）も mille（千）から" },
+
+  // ── 日常語（身近なカタカナ語・英単語） ──
+  { w: "bus", ja: "バス", a: ["omnibus", "すべての人のために"],
+    d: [["bos", "牛"], ["bucina", "ラッパ"], ["vehiculum", "乗り物"]],
+    s: "19世紀のパリを走った乗合馬車「voiture omnibus（みんなのための車）」から。長すぎるので後ろの「-bus」だけが残った。つまり bus はラテン語の語尾の切れはし。",
+    rel: "omni-（すべての）は omnipotent（全能の）にも" },
+  { w: "pen", ja: "ペン", a: ["penna", "羽"],
+    d: [["pendere", "吊るす"], ["pinus", "松"], ["pensum", "糸の量・仕事"]],
+    s: "鳥の羽の軸を削った羽根ペンから。ローマ時代は葦のペンや、蝋板を引っかいて書く金属の尖筆（stilus）が使われていた。",
+    rel: "style（スタイル・文体）は stilus（尖筆）から" },
+  { w: "pencil", ja: "鉛筆", a: ["penicillus", "小さな絵筆（しっぽ）"],
+    d: [["pendulus", "ぶら下がった"], ["pinna", "ひれ"], ["pingere", "描く"]],
+    s: "もとは細い毛で作った絵筆のこと。「小さなしっぽ」という意味で、黒鉛の芯の鉛筆が登場してからも名前だけが残った。",
+    rel: "penicillin（ペニシリン）も同じ語源。青カビの形が筆に似ていたから" },
+  { w: "focus", ja: "フォーカス・焦点", a: ["focus", "かまど・炉"],
+    d: [["fons", "泉"], ["folium", "葉"], ["fucus", "染料"]],
+    s: "ローマの家の中心はかまどで、家族はその火のまわりに集まった。17世紀、天文学者ケプラーがレンズで光が集まる点をこう呼び、「焦点」の意味が生まれた。",
+    rel: "fuel（燃料）も focus から" },
+  { w: "muscle", ja: "筋肉", a: ["musculus", "小さなネズミ"],
+    d: [["musica", "音楽"], ["murus", "壁"], ["mustum", "ぶどう果汁"]],
+    s: "力こぶを動かすと、皮膚の下でネズミが走っているように見えたことから。ラテン語の mus（ネズミ）に「小さい」を付けた言葉。",
+    rel: "mouse（ネズミ）も mus と同じ祖先" },
+  { w: "calculator", ja: "電卓・計算機", a: ["calculus", "小石"],
+    d: [["calor", "熱"], ["callis", "小道"], ["calceus", "靴"]],
+    s: "ローマ人は板の溝に小石を並べて計算した（そろばんの祖先）。小石を動かすことが「計算する」になった。",
+    rel: "医学で calculus は「結石」。体の中の小石" },
+  { w: "calendar", ja: "カレンダー", a: ["Kalendae", "毎月1日"],
+    d: [["candela", "ろうそく"], ["collis", "丘"], ["caelum", "空"]],
+    s: "ローマでは毎月1日が借金の利息を払う日で、貸し手の帳簿を calendarium と呼んだ。月の初日は役人が大声で告げ知らせたといわれる。",
+    rel: "Kalendae は calare（呼び告げる）から来たとされる" },
+  { w: "umbrella", ja: "傘", a: ["umbra", "影"],
+    d: [["imber", "雨"], ["unda", "波"], ["umbo", "盾の突起"]],
+    s: "もとは「小さな影」、つまり日傘のこと。ローマの上流の女性は日よけの傘を奴隷に持たせていた。雨よけに使われるのはずっと後の話。",
+    rel: "umbrage（不快・陰）も umbra から" },
+  { w: "Saturday", ja: "土曜日", a: ["Saturnus", "農耕神サトゥルヌス"],
+    d: [["Sol", "太陽神ソル"], ["Sabbatum", "安息日"], ["Silvanus", "森の神"]],
+    s: "サトゥルヌスは土星の神。12月の祭りサトゥルナリアでは、主人と奴隷が立場を入れ替えて宴会を楽しんだ。英語の曜日でローマの神の名が残るのは土曜日だけ。",
+    rel: "Sunday は太陽、Monday は月。火〜金曜は北欧の神々から" },
+  { w: "January", ja: "1月", a: ["Janus", "門の神ヤヌス"],
+    d: [["Juno", "女神ユノ"], ["Jupiter", "神々の王ユピテル"], ["juvenis", "若者"]],
+    s: "ヤヌスは始まりと終わりの神で、前と後ろを同時に見る二つの顔をもつ。年の入り口の月にぴったりの名前。戦争中はヤヌス神殿の扉が開け放たれていた。",
+    rel: "janitor（管理人・門番）もヤヌスから" },
+  { w: "secretary", ja: "秘書", a: ["secretum", "秘密"],
+    d: [["secare", "切る"], ["securus", "安全な"], ["sedere", "座る"]],
+    s: "秘書はもともと「秘密を任された人」。主人の内密の手紙や記録を扱う側近のことだった。",
+    rel: "secret（秘密）も同じ語源" },
+  { w: "minister", ja: "大臣", a: ["minister", "召使い"],
+    d: [["magister", "先生・主人"], ["monitor", "忠告する人"], ["mandator", "依頼する人"]],
+    s: "minister は minus（より小さい）から来た「召使い」。反対に magis（より大きい）から来たのが magister（主人・先生）。大臣は本来「国に仕える者」なのだ。",
+    rel: "Prime Minister（首相）は「第一の召使い」。master は magister から" },
+  { w: "vaccine", ja: "ワクチン", a: ["vacca", "牛"],
+    d: [["vacuus", "空の"], ["vapor", "蒸気"], ["vastus", "広大な"]],
+    s: "18世紀末、ジェンナーは牛がかかる「牛痘」のウミを使って天然痘を予防した。そこから「牛の」を意味する vaccinus が予防接種の名前になった。",
+    rel: "のちにパスツールが、この名前をすべての予防接種に広げた" },
+  { w: "investigate", ja: "調査する", a: ["vestigium", "足跡"],
+    d: [["vestis", "衣服"], ["ventus", "風"], ["vertere", "回す"]],
+    s: "足跡をたどって獲物や犯人を追うのが investigate のはじまり。調査とは「足跡の中へ入っていく」こと。",
+    rel: "vestige（名残）も同じ。ちなみに invest（投資する）は vestis（衣服を着せる）から" },
+  { w: "rival", ja: "ライバル", a: ["rivus", "小川"],
+    d: [["ripa", "岸"], ["rota", "車輪"], ["ridere", "笑う"]],
+    s: "rivalis は「同じ川を使う者」。水を分け合う隣人どうしは、水争いでもめることが多かった。",
+    rel: "river（川）は ripa（岸）から来ていて、実は別の語源" },
+  { w: "test", ja: "テスト", a: ["testum", "土の器"],
+    d: [["testis", "証人"], ["textus", "織物"], ["tectum", "屋根"]],
+    s: "金や銀の純度を確かめる素焼きの器（るつぼ）が testum。金属を「試す」器が、やがて人の力を試す「テスト」になった。",
+    rel: "testify（証言する）は testis（証人）から。こちらは別の語源" },
+  { w: "credit", ja: "クレジット・信用", a: ["credere", "信じる"],
+    d: [["creare", "作る"], ["crescere", "育つ"], ["crudus", "生の"]],
+    s: "お金を貸すのは、相手が返すと「信じる」から。ローマでも利息付きの貸し借りが盛んで、利率の上限を決める法律まであった。",
+    rel: "credo（信条）も同じ。カード払いは「信用で買う」こと" },
+  { w: "cereal", ja: "シリアル・穀物", a: ["Ceres", "穀物の女神ケレス"],
+    d: [["cera", "蝋"], ["cervus", "鹿"], ["certus", "確かな"]],
+    s: "ケレスは豊作をつかさどる女神で、ローマでは毎年4月に祭りが開かれた。朝食のシリアルは女神の名前を食べているようなもの。",
+    rel: "ギリシャ神話ではデメテルにあたる" },
+  { w: "volcano", ja: "火山", a: ["Vulcanus", "火と鍛冶の神"],
+    d: [["volare", "飛ぶ"], ["vulpes", "キツネ"], ["Venus", "愛の女神"]],
+    s: "ウルカヌスは地下の鍛冶場で神々の武器を作る神。シチリア近くのヴルカーノ島の火山は、その鍛冶場の煙突だと考えられた。",
+    rel: "ローマ人は8月のウルカナリア祭で火事よけを祈った" },
+  { w: "vacation", ja: "休暇", a: ["vacare", "空いている"],
+    d: [["vacca", "牛"], ["vagari", "さまよう"], ["vehere", "運ぶ"]],
+    s: "休暇とは、仕事や義務から解放されて「空っぽ」になった時間のこと。",
+    rel: "vacuum（真空）、vacant（空き）も同じ語源" },
+  { w: "volunteer", ja: "ボランティア", a: ["voluntas", "自分の意志"],
+    d: [["volare", "飛ぶ"], ["volvere", "転がす"], ["vulnus", "傷"]],
+    s: "命令ではなく自分の意志で動く人。英語ではもともと、徴兵ではなく自ら志願した兵士を指した。",
+    rel: "volume（音量・巻）は volvere（巻物を転がす）から。実は別の語源" },
+];
+
+// 単語ごとのイラスト（絵文字）
+const PICS = {
+  "candidate": "🗳️", "salary": "💴", "money": "💰", "palace": "🏰", "senate": "🏛️",
+  "decimate": "⚔️", "veto": "🙅", "ambition": "🌟", "Kaiser / Tsar": "👑", "emperor": "🤴",
+  "July": "🌻", "September": "🎑", "capital": "🏙️", "trivial": "🤏", "census": "📋",
+  "sinister": "😈", "companion": "🤝", "arena": "🏟️", "virtue": "😇", "fanatic": "📣",
+  "triumph": "🏆", "mile": "🛣️", "bus": "🚌", "pen": "🖊️", "pencil": "✏️",
+  "focus": "🔍", "muscle": "💪", "calculator": "🧮", "calendar": "📅", "umbrella": "☂️",
+  "Saturday": "🪐", "January": "🎍", "secretary": "🗂️", "minister": "💼", "vaccine": "💉",
+  "investigate": "🕵️", "rival": "🥊", "test": "📝", "credit": "💳", "cereal": "🥣",
+  "volcano": "🌋", "vacation": "🏖️", "volunteer": "🙋",
+};
+const picOf = (q) => PICS[q.w] || "📜";
+
+const TOTAL = 10;
+const RANKS = [
+  { min: 0,  la: "SERVVS",    ja: "見習いどれい", c: "まだまだこれから！もう一回やって自由を勝ちとろう。" },
+  { min: 4,  la: "CIVIS",     ja: "ローマ市民",   c: "なかなかの物知り！広場のおしゃべりにもついていけそう。" },
+  { min: 7,  la: "SENATOR",   ja: "元老院議員",   c: "すごい！語源トークで友だちに一目おかれるレベル。" },
+  { min: 10, la: "IMPERATOR", ja: "皇帝",         c: "全問正解！ことばの帝国はあなたのもの。" },
+];
+const BEST_KEY = "origo-verborum-best";
+
+function toRoman(n) {
+  if (n === 0) return "NIHIL";
+  const map = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let out = "";
+  for (const [v, s] of map) while (n >= v) { out += s; n -= v; }
+  return out;
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function loadBest() {
+  try { const v = parseInt(localStorage.getItem(BEST_KEY), 10); return isNaN(v) ? null : v; } catch (e) { return null; }
+}
+function saveBest(v) {
+  try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) {}
+}
+
+const $ = (id) => document.getElementById(id);
+const screens = { start: $("screen-start"), quiz: $("screen-quiz"), result: $("screen-result") };
+let state = null;
+
+function show(name) {
+  for (const k in screens) screens[k].hidden = (k !== name);
+  window.scrollTo({ top: 0 });
+}
+
+function renderBest() {
+  const best = loadBest();
+  const el = $("best");
+  if (best === null) { el.hidden = true; return; }
+  el.hidden = false;
+  el.textContent = "これまでの最高記録：" + best + " / " + TOTAL + "問";
+}
+
+function goHome() {
+  state = null;
+  renderBest();
+  show("start");
+  $("btn-start").focus({ preventScroll: true });
+}
+
+function startGame() {
+  state = { order: shuffle(QUESTIONS).slice(0, TOTAL), idx: 0, score: 0, answered: false, missed: [] };
+  show("quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.order[state.idx];
+  state.answered = false;
+  $("q-num").innerHTML = "第" + (state.idx + 1) + "問 <small>/ " + TOTAL + "</small>";
+  $("q-score").textContent = "正解 " + state.score;
+  $("q-bar").style.width = (state.idx / TOTAL * 100) + "%";
+  $("q-pic").textContent = picOf(q);
+  $("q-pic").style.setProperty("--pc", "var(--c" + (state.idx % 4 + 1) + ")");
+  $("q-word").textContent = q.w;
+  $("q-ja").textContent = q.ja;
+  $("q-feedback").hidden = true;
+
+  const opts = shuffle([{ o: q.a, ok: true }, ...q.d.map((o) => ({ o, ok: false }))]);
+  const box = $("q-choices");
+  box.innerHTML = "";
+  opts.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.id = "choice-" + i;
+    b.dataset.ok = opt.ok ? "1" : "0";
+    b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="la"></span><span class="gl"></span>';
+    b.querySelector(".la").textContent = opt.o[0];
+    b.querySelector(".gl").textContent = opt.o[1];
+    b.addEventListener("click", () => answer(b));
+    box.appendChild(b);
+  });
+}
+
+function answer(btn) {
+  if (!state || state.answered) return;
+  state.answered = true;
+  const q = state.order[state.idx];
+  const ok = btn.dataset.ok === "1";
+  document.querySelectorAll(".choice").forEach((b) => {
+    b.disabled = true;
+    if (b.dataset.ok === "1") b.classList.add("correct");
+    else if (b === btn) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  if (ok) state.score++;
+  else state.missed.push(q);
+
+  const v = $("q-verdict");
+  v.className = "verdict " + (ok ? "ok" : "ng");
+  v.textContent = ok ? "せいかい！" : "ざんねん… 正解は " + q.a[0] + "（" + q.a[1] + "）";
+  $("q-story").textContent = q.s;
+  $("q-rel").innerHTML = "";
+  const relLabel = document.createElement("b");
+  relLabel.textContent = "関連語";
+  $("q-rel").append(relLabel, q.rel);
+  $("q-score").textContent = "正解 " + state.score;
+  $("q-bar").style.width = ((state.idx + 1) / TOTAL * 100) + "%";
+  $("btn-next").textContent = state.idx + 1 < TOTAL ? "次の問題へ" : "結果を見る！";
+  $("q-feedback").hidden = false;
+  $("btn-next").focus({ preventScroll: true });
+  $("q-feedback").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+
+function next() {
+  if (!state || !state.answered) return;
+  state.idx++;
+  if (state.idx < TOTAL) renderQuestion();
+  else renderResult();
+}
+
+function renderResult() {
+  const s = state.score;
+  $("r-big").innerHTML = s + "<small> / " + TOTAL + "</small>";
+  $("r-roman").textContent = "ローマ数字だと " + toRoman(s) + " / X";
+  const rank = RANKS.filter((r) => s >= r.min).pop();
+  $("r-rank-ja").textContent = rank.ja;
+  $("r-rank-la").textContent = rank.la;
+  $("r-comment").textContent = rank.c;
+
+  const best = loadBest();
+  if (best === null || s > best) saveBest(s);
+
+  const list = $("r-list");
+  list.innerHTML = "";
+  state.missed.forEach((q) => {
+    const li = document.createElement("li");
+    const w = document.createElement("span"); w.className = "w"; w.textContent = picOf(q) + " " + q.w;
+    const o = document.createElement("span"); o.className = "o"; o.textContent = "← " + q.a[0] + "（" + q.a[1] + "）";
+    li.append(w, o);
+    list.appendChild(li);
+  });
+  $("r-review").hidden = state.missed.length === 0;
+  show("result");
+  $("btn-retry").focus({ preventScroll: true });
+}
+
+$("btn-start").addEventListener("click", startGame);
+$("btn-next").addEventListener("click", next);
+$("btn-retry").addEventListener("click", startGame);
+$("btn-home").addEventListener("click", goHome);
+$("btn-quit").addEventListener("click", goHome);
+
+document.addEventListener("keydown", (e) => {
+  if (screens.quiz.hidden || !state) return;
+  if (!state.answered && /^[1-4]$/.test(e.key)) {
+    const b = document.getElementById("choice-" + (parseInt(e.key, 10) - 1));
+    if (b) answer(b);
+  } else if (state.answered && e.key === "Enter" && document.activeElement !== $("btn-next")) {
+    next();
+  }
+});
+
+$("total-count").textContent = QUESTIONS.length;
+renderBest();
+</script>
+</body>
+</html>

@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>ローマのめいげんクイズ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* Layout: 語源クイズの姉妹版。ピンクの水玉背景に、黒ふち＋ずらし影のステッカーカード。 */
+:root {
+  --bg: #FFE1EC;          /* さくらピンク */
+  --dot: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #2B2545;
+  --muted: #6C6688;
+  --line: #2B2545;
+  --soft: #F6F1FB;
+  --c1: #FF6F91;
+  --c2: #FFC23D;
+  --c3: #3FCDA0;
+  --c4: #5BA8FF;
+  --ok: #17A673;
+  --ok-bg: #DDF7EC;
+  --ng: #E8455F;
+  --ng-bg: #FFE3E8;
+  --on-color: #2B2545;
+  --display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  --latin: "Fredoka", "M PLUS Rounded 1c", "Arial Rounded MT Bold", sans-serif;
+  --body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  color-scheme: light;   /* ダークモードでも常に明るい配色 */
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+header.mast { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.mast .pre { font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: 0.1em; background: var(--ink); color: var(--bg); padding: 2px 14px; border-radius: 999px; }
+.mast h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(32px, 9vw, 52px); line-height: 1.2; letter-spacing: 0.02em; }
+.mast h1 span { display: inline-block; color: var(--ch); -webkit-text-stroke: 1.5px var(--line); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--line); }
+.mast h1 span:nth-child(4n+1) { --ch: var(--c4); transform: rotate(-4deg); }
+.mast h1 span:nth-child(4n+2) { --ch: var(--c2); transform: translateY(-3px) rotate(3deg); }
+.mast h1 span:nth-child(4n+3) { --ch: var(--c3); transform: rotate(-2deg); }
+.mast h1 span:nth-child(4n+4) { --ch: var(--c1); transform: translateY(2px) rotate(4deg); }
+.mast .sub { margin: 0; color: var(--muted); font-size: 14px; }
+
+.card { background: var(--surface); border: 3px solid var(--line); border-radius: 22px; box-shadow: 6px 6px 0 var(--line); padding: 26px clamp(18px, 5vw, 32px); display: flex; flex-direction: column; gap: 18px; }
+.tag { align-self: flex-start; font-family: var(--display); font-weight: 800; font-size: 13px; background: var(--c3); color: var(--on-color); border: 2px solid var(--line); padding: 1px 12px; border-radius: 999px; letter-spacing: 0.06em; }
+
+.lead { margin: 0; font-size: 17px; }
+.sample { background: var(--soft); border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.sample .label { font-size: 12px; color: var(--muted); font-weight: 700; }
+.sample .eq { font-family: var(--latin); font-weight: 600; font-size: 20px; }
+.sample .eq small { font-family: var(--body); font-size: 14px; color: var(--muted); }
+.rules { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: 15px; }
+.rules li::marker { color: var(--c1); }
+.best { font-size: 14px; color: var(--muted); margin: 0; font-weight: 700; }
+
+.progress { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.qnum { font-family: var(--display); font-weight: 800; font-size: 18px; }
+.qnum small { font-size: 13px; color: var(--muted); }
+.progress .right { display: flex; align-items: center; gap: 10px; }
+.score { font-size: 14px; font-weight: 700; color: var(--ok); font-variant-numeric: tabular-nums; }
+.bar { height: 12px; background: var(--soft); border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; border-radius: 999px; background: repeating-linear-gradient(-45deg, var(--c4) 0 10px, var(--c3) 10px 20px); transition: width .35s ease; }
+
+.phrase { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 8px 0 4px; }
+.phrase .pic {
+  --pc: var(--c2);
+  width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 56px; line-height: 1; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  background: var(--pc); border: 3px solid var(--line); box-shadow: 4px 4px 0 var(--line); margin-bottom: 10px;
+  animation: pop .35s ease-out;
+}
+@keyframes pop { from { transform: scale(.7) rotate(-8deg); } to { transform: scale(1) rotate(0); } }
+.phrase .jp { font-family: var(--display); font-weight: 800; font-size: clamp(24px, 6.5vw, 36px); line-height: 1.35; margin: 0; text-wrap: balance; word-break: break-word; }
+.phrase .meaning { margin: 4px 0 0; font-weight: 700; background: var(--soft); border-radius: 999px; padding: 2px 16px; }
+.phrase .meaning b { color: var(--c1); margin-right: 6px; }
+.phrase .yomi { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.phrase .yomi span { font-family: var(--latin); font-weight: 600; }
+.ask { margin: 0; text-align: center; font-weight: 700; }
+
+.choices { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.choice {
+  --cc: var(--c1);
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  background: var(--surface); border: 3px solid var(--line); border-radius: 16px; box-shadow: 4px 4px 0 var(--line);
+  padding: 10px 14px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center;
+  transition: transform .1s, box-shadow .1s, background .15s;
+}
+.choice:nth-child(2) { --cc: var(--c2); }
+.choice:nth-child(3) { --cc: var(--c3); }
+.choice:nth-child(4) { --cc: var(--c4); }
+.choice:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.choice:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.choice:focus-visible { outline: 3px solid var(--c4); outline-offset: 3px; }
+.choice .num { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--latin); font-weight: 700; background: var(--cc); color: var(--on-color); border: 2px solid var(--line); }
+.choice .txt { font-weight: 700; font-size: 16px; line-height: 1.5; min-width: 0; }
+.choice:disabled { cursor: default; }
+.choice.correct { background: var(--ok-bg); border-color: var(--ok); }
+.choice.correct .num { background: var(--ok); }
+.choice.wrong { background: var(--ng-bg); border-color: var(--ng); }
+.choice.wrong .num { background: var(--ng); }
+.choice.dim { opacity: .45; box-shadow: none; }
+
+.feedback { background: var(--soft); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.verdict { font-family: var(--display); font-weight: 800; font-size: 22px; margin: 0; line-height: 1.4; }
+.verdict.ok { color: var(--ok); }
+.verdict.ng { color: var(--ng); }
+.who { align-self: flex-start; font-size: 13px; font-weight: 700; background: var(--c2); color: var(--on-color); border: 2px solid var(--line); border-radius: 999px; padding: 0 12px; }
+.story { margin: 0; }
+.use { margin: 0; font-size: 14px; color: var(--muted); }
+.use b { display: inline-block; font-size: 12px; background: var(--c3); color: var(--on-color); border-radius: 999px; padding: 0 10px; margin-right: 8px; }
+
+.btn { font: inherit; font-family: var(--display); font-weight: 800; font-size: 17px; cursor: pointer; align-self: center; background: var(--c4); color: var(--on-color); border: 3px solid var(--line); border-radius: 999px; box-shadow: 4px 4px 0 var(--line); padding: 10px 34px; transition: transform .1s, box-shadow .1s; }
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.btn:focus-visible { outline: 3px solid var(--c1); outline-offset: 3px; }
+.btn.sub { background: var(--surface); color: var(--ink); }
+.btn.small { font-size: 13px; padding: 3px 14px; border-width: 2px; box-shadow: 2px 2px 0 var(--line); }
+.btn.small:hover { box-shadow: 3px 3px 0 var(--line); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.hint { font-size: 12px; color: var(--muted); margin: 0; text-align: center; }
+
+.result-score { display: flex; flex-direction: column; align-items: center; }
+.result-score .big { font-family: var(--latin); font-weight: 700; font-size: clamp(64px, 18vw, 96px); line-height: 1; color: var(--c4); -webkit-text-stroke: 2px var(--line); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--line); font-variant-numeric: tabular-nums; }
+.result-score .big small { font-size: 0.45em; color: var(--ink); -webkit-text-stroke: 0; text-shadow: none; }
+.result-score .roman { font-family: var(--latin); color: var(--muted); font-size: 14px; letter-spacing: 0.1em; }
+.rank { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.rank .badge { font-family: var(--display); font-weight: 800; font-size: 24px; background: var(--c2); color: var(--on-color); border: 3px solid var(--line); border-radius: 999px; padding: 2px 22px; box-shadow: 3px 3px 0 var(--line); }
+.rank .la { font-family: var(--latin); font-size: 13px; color: var(--muted); letter-spacing: 0.14em; }
+.rank p { margin: 0; }
+.review { display: flex; flex-direction: column; gap: 8px; }
+.review h3 { margin: 0; font-size: 15px; font-family: var(--display); font-weight: 800; }
+.review ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.review li { display: flex; flex-direction: column; background: var(--soft); border-radius: 12px; padding: 6px 12px; }
+.review li .w { font-family: var(--latin); font-weight: 600; }
+.review li .o { color: var(--muted); font-size: 14px; }
+
+footer { font-size: 12px; color: var(--muted); text-align: center; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <span class="pre">ローマ人のきめゼリフ</span>
+    <h1 aria-label="めいげんクイズ"><span>め</span><span>い</span><span>げ</span><span>ん</span><span>ク</span><span>イ</span><span>ズ</span></h1>
+    <p class="sub">その名セリフ、誰がどんな場面で言ったかわかる？</p>
+  </header>
+
+  <section class="card" id="screen-start">
+    <span class="tag">あそびかた</span>
+    <p class="lead">古代ローマの格言や名ゼリフが出てきます。その言葉が生まれた場面を、4つの中から選んでね。</p>
+    <div class="sample">
+      <span class="label">たとえば…</span>
+      <span class="eq">犬に注意 <small>→ ポンペイの家の玄関の床に描かれていた</small></span>
+    </div>
+    <ul class="rules">
+      <li>全<span id="total-count"></span>個の名言からランダムに10問</li>
+      <li>答えると、誰がどんな場面で言ったのかがわかります</li>
+      <li>正解数で「ローマ観光客」から「キケロ級」まで称号が決まります</li>
+    </ul>
+    <p class="best" id="best" hidden></p>
+    <button class="btn" id="btn-start" type="button">はじめる！</button>
+  </section>
+
+  <section class="card" id="screen-quiz" hidden>
+    <div class="progress">
+      <span class="qnum" id="q-num">第1問 <small>/ 10</small></span>
+      <div class="right">
+        <span class="score" id="q-score">正解 0</span>
+        <button class="btn sub small" id="btn-quit" type="button">タイトルへ</button>
+      </div>
+    </div>
+    <div class="bar"><i id="q-bar"></i></div>
+    <div class="phrase">
+      <div class="pic" id="q-pic" aria-hidden="true"></div>
+      <p class="jp" id="q-jp"></p>
+      <p class="meaning" id="q-mean"></p>
+      <p class="yomi" id="q-yomi"></p>
+    </div>
+    <p class="ask">この言葉が生まれたのは、どんな場面？</p>
+    <div class="choices" id="q-choices"></div>
+    <div class="feedback" id="q-feedback" hidden>
+      <p class="verdict" id="q-verdict"></p>
+      <span class="who" id="q-who"></span>
+      <p class="story" id="q-story"></p>
+      <p class="use" id="q-use"></p>
+      <button class="btn" id="btn-next" type="button">次の問題へ</button>
+    </div>
+    <p class="hint">キーボードの 1〜4 で回答、Enter で次へ</p>
+  </section>
+
+  <section class="card" id="screen-result" hidden>
+    <span class="tag">けっか発表</span>
+    <div class="result-score">
+      <span class="big" id="r-big"></span>
+      <span class="roman" id="r-roman"></span>
+    </div>
+    <div class="rank">
+      <span class="badge" id="r-rank-ja"></span>
+      <span class="la" id="r-rank-la"></span>
+      <p id="r-comment"></p>
+    </div>
+    <div class="review" id="r-review" hidden>
+      <h3>まちがえた名言をおさらい</h3>
+      <ul id="r-list"></ul>
+    </div>
+    <div class="row">
+      <button class="btn" id="btn-retry" type="button">もう一回！</button>
+      <button class="btn sub" id="btn-home" type="button">タイトルへ</button>
+    </div>
+  </section>
+
+  <footer><a href="./" style="color:inherit;font-weight:700">← クイズ一覧へ</a><br>名言の出どころには諸説あるものも含みます。古代ではなく後の時代に広まった言葉は、解説にそう書いています。</footer>
+</div>
+
+<script>
+// 名言データ: j=日本語, m=意味, la=ラテン語, y=読み, e=絵, sit=正しい場面, sd=ハズレの場面3つ, who=誰・いつ, s=小話, use=いまの使い方
+const MAXIMS = [
+  { j: "賽は投げられた", m: "もう後戻りはできない", la: "Alea iacta est", y: "アーレア・ヤクタ・エスト", e: "🎲",
+    sit: "カエサルが、軍を率いたまま国境のルビコン川を渡るときに",
+    sd: ["カエサルが、兵士たちとのサイコロ賭博で大負けしたときに", "皇帝ネロが、燃えるローマを眺めながら", "将軍スキピオが、カルタゴとの決戦の朝にくじを引いて"],
+    who: "カエサル（紀元前49年）",
+    s: "元老院から軍を解散するよう命じられたカエサルは、軍を連れたまま国境のルビコン川を渡った。渡れば反逆者になり、もう引き返せない。そのときの言葉とされる。",
+    use: "大きな決断をしたときに。「ルビコン川を渡る」も同じ意味" },
+  { j: "来た、見た、勝った", m: "あっという間に勝った", la: "Veni, vidi, vici", y: "ウェーニー・ウィーディー・ウィーキー", e: "⚡",
+    sit: "カエサルが、わずか数日で終わった戦いの勝利をローマに報告する手紙で",
+    sd: ["剣闘士スパルタクスが、ローマ軍を打ち破った夜に", "アウグストゥスが、女王クレオパトラに初めて会ったときに", "ハンニバルが、象を連れてアルプスを越えたときに"],
+    who: "カエサル（紀元前47年）",
+    s: "小アジアのゼラの戦いでポントス王にあっという間に勝ったカエサルが、報告に書いた3語。韻を踏んだ短さで、勝利の速さを自慢した。",
+    use: "あっさり目的を果たしたときの決めゼリフに" },
+  { j: "ブルータス、お前もか", m: "信じていた人に裏切られた", la: "Et tu, Brute?", y: "エト・トゥー・ブルーテ", e: "🗡️",
+    sit: "暗殺されるカエサルが、刺客の中に目をかけていたブルートゥスを見つけて",
+    sd: ["カエサルが、戦場でブルートゥスの寝坊に気づいて", "元老院の投票で、ブルートゥスがカエサルの案に反対したときに", "カエサルが、ブルートゥスにおやつをつまみ食いされて"],
+    who: "カエサル（紀元前44年）…とされるが",
+    s: "実はこのセリフはシェイクスピアの劇のもの。古代の歴史家は、カエサルがギリシャ語で「息子よ、お前もか」と言ったという説を伝えている。",
+    use: "信じていた味方に裏切られたときに" },
+  { j: "今日という日を摘め", m: "いまを楽しめ、明日をあてにするな", la: "Carpe diem", y: "カルペ・ディエム", e: "🌸",
+    sit: "詩人ホラティウスが、占いで未来ばかり気にする女性に向けた詩で",
+    sd: ["皇帝ハドリアヌスが、庭師に花の摘み方を教えながら", "農民たちが、収穫祭の朝に歌った歌で", "将軍が、兵士たちに1日だけ休暇を与えるときに"],
+    who: "詩人ホラティウス（紀元前23年ごろ）",
+    s: "詩の相手は、星占いで寿命を知ろうとする女性。「先のことは神にしかわからない。花を摘むように今日をつかみ取れ」とうたった。",
+    use: "映画『いまを生きる』の合言葉としても有名" },
+  { j: "死を忘れるな（メメント・モリ）", m: "人はいつか死ぬ、おごるな", la: "Memento mori", y: "メメントー・モリー", e: "💀",
+    sit: "凱旋式で、勝利した将軍の後ろに立つ奴隷がささやいたと伝わる",
+    sd: ["医者が、夜ふかしばかりする皇帝に忠告して", "剣闘士が、試合の前に観客へ叫んで", "墓石職人が、店の看板に書いた宣伝文句"],
+    who: "ローマの凱旋式の伝承",
+    s: "大勝利した将軍は、顔を赤く塗って戦車で市内を行進した。そのすぐ後ろで奴隷が「あなたも死ぬ人間だと忘れるな」とささやき、おごる心をいましめたという。",
+    use: "中世の絵画のテーマになり、今も時計や指輪のデザインに使われる" },
+  { j: "パンと見世物", m: "食べ物と娯楽さえあれば民衆は満足する", la: "Panem et circenses", y: "パーネム・エト・キルケンセース", e: "🍞",
+    sit: "詩人ユウェナリスが、政治に無関心になった市民を皮肉った詩で",
+    sd: ["パン屋の組合が、コロッセウムの前で配った宣伝文句", "皇帝ネロが、新しい劇場の開館式であいさつして", "母親が、遊んでばかりの子どもを叱って"],
+    who: "詩人ユウェナリス（2世紀初め）",
+    s: "皇帝たちは市民に穀物を配り、戦車競走や剣闘士の試合を無料で見せた。それに満足して政治を気にしなくなった民衆を、ユウェナリスが皮肉った。",
+    use: "娯楽で人々の目をそらす政治を批判するときに" },
+  { j: "ローマは一日にして成らず", m: "大きなことは時間をかけて成しとげる", la: "Roma non uno die aedificata est", y: "ローマ・ノーン・ウーノー・ディエー・アエディフィカータ・エスト", e: "🧱",
+    sit: "実は古代ローマではなく、中世ヨーロッパで生まれたことわざ",
+    sd: ["建国者ロムルスが、城壁づくりを急ぐ兵士に", "皇帝ティトゥスが、コロッセウムの完成式で", "皇帝ネロが、大火のあとの再建を急がせて"],
+    who: "中世ヨーロッパのことわざ",
+    s: "12世紀ごろのフランスの文献に出てくるのが最も古い。千年かけて大帝国になったローマは、中世の人々にとって根気の象徴だった。",
+    use: "「コツコツ続けよう」と励ますときに" },
+  { j: "すべての道はローマに通ず", m: "やり方は違っても同じところにたどり着く", la: "Omnes viae Romam ducunt", y: "オムネース・ウィアエ・ローマム・ドゥークント", e: "🛣️",
+    sit: "これも中世のことわざ。帝国じゅうに広がったローマの道路網がもとになった",
+    sd: ["アッピア街道を造らせたアッピウスが、開通式で", "迷子の旅人に、ローマ兵が道を教えて", "皇帝トラヤヌスが、帝国最大の領土を地図で眺めて"],
+    who: "中世ヨーロッパのことわざ",
+    s: "ローマは帝国じゅうに8万キロ以上の幹線道路を敷き、それが首都につながっていた。ことわざ自体は中世に生まれたもの。",
+    use: "方法はいろいろあっても同じ結論になる、という意味で" },
+  { j: "ゆっくり急げ", m: "急がば回れ", la: "Festina lente", y: "フェスティーナ・レンテ", e: "🐢",
+    sit: "初代皇帝アウグストゥスの口ぐせ。無謀な指揮官より慎重な指揮官を好んだ",
+    sd: ["戦車競走の御者が、スタート前に馬に話しかけて", "料理人が、宴会の準備であわてる弟子に", "手紙を運ぶ早馬の伝令が、出発のときに"],
+    who: "初代皇帝アウグストゥス",
+    s: "アウグストゥスは「慎重な指揮官は、向こう見ずな指揮官よりよい」と語り、この言葉をよく口にしたという。実際にはギリシャ語で言っていた。",
+    use: "日本の「急がば回れ」とほぼ同じ意味" },
+  { j: "分割して統治せよ", m: "敵をバラバラにして支配せよ", la: "Divide et impera", y: "ディーウィデ・エト・インペラー", e: "✂️",
+    sit: "征服した都市どうしを団結させなかった、ローマの支配のやり方を表して",
+    sd: ["遺産を兄弟で分けるときの、ローマ法の決まり文句", "宴会で、大きなケーキを切り分ける係が", "軍団を100人ずつの部隊に分けるときの命令"],
+    who: "ローマの統治方針を表す言葉（言葉は後の時代に広まった）",
+    s: "ローマは征服した都市ごとに違う条件で同盟を結び、都市どうしが手を組んで反乱を起こさないようにした。",
+    use: "相手を分断して弱らせる作戦のこと" },
+  { j: "平和を望むなら、戦争に備えよ", m: "備えがあるから攻められない", la: "Si vis pacem, para bellum", y: "シー・ウィース・パーケム・パラー・ベッルム", e: "🛡️",
+    sit: "ローマ末期の軍事学者ウェゲティウスが、兵法書の中で",
+    sd: ["平和の女神の神殿の入口に刻まれた言葉", "皇帝ネロが、戦争をやめると宣言したときに", "剣闘士の学校の入口に掲げられた標語"],
+    who: "軍事学者ウェゲティウス（4世紀末ごろ）",
+    s: "ローマ末期の兵法書にある言葉をまとめたもの。軍備がしっかりしているからこそ、敵は攻めてこない、という考え。",
+    use: "拳銃の「パラベラム弾」という名前の由来にもなった" },
+  { j: "健全な精神は健全な肉体に宿る", m: "本当は「心と体の健康を神に祈れ」という意味", la: "Mens sana in corpore sano", y: "メーンス・サーナ・イン・コルポレ・サーノー", e: "💪",
+    sit: "詩人ユウェナリスが、「神様には何を願うべきか」を語った詩で",
+    sd: ["体育の教師が、オリンピックの練習中に", "皇帝が、巨大な公衆浴場の完成式で", "剣闘士の学校の、トレーニングの心得として"],
+    who: "詩人ユウェナリス（2世紀初め）",
+    s: "元の詩は「お金や長生きを願うより、健全な身体と健全な精神を願え」という意味。体を鍛えれば心も良くなる、とは言っていない。",
+    use: "スポーツメーカー ASICS の社名は、この言葉のもじり（Anima Sana In Corpore Sano）から" },
+  { j: "見張りを、誰が見張るのか", m: "権力を持つ者は誰がチェックするのか", la: "Quis custodiet ipsos custodes?", y: "クィス・クストーディエト・イプソース・クストーデース", e: "👀",
+    sit: "詩人ユウェナリスが、「妻を見張らせる番人も信用できない」と皮肉った詩で",
+    sd: ["皇帝の親衛隊長が、部下の居眠りを見つけて", "牢獄の看守が、脱獄事件のあとで", "元老院で、新しい警察組織をつくる議論のときに"],
+    who: "詩人ユウェナリス（2世紀初め）",
+    s: "もとは夫婦の浮気をめぐる皮肉な詩の一節。今では、権力を監視するしくみの大切さを語る言葉として使われている。",
+    use: "アメコミ『ウォッチメン』にも登場する" },
+  { j: "ワインの中に真実あり", m: "酔うと本音が出る", la: "In vino veritas", y: "イン・ウィーノー・ウェーリタース", e: "🍷",
+    sit: "ギリシャから伝わったことわざで、大プリニウスの『博物誌』にも書かれた",
+    sd: ["酒の神バッカスの神殿に刻まれた言葉", "裁判で、証人にワインを飲ませて証言させたときに", "ワイン商人が、自分の店の看板に"],
+    who: "大プリニウス『博物誌』などに見えることわざ",
+    s: "お酒が入ると、人は隠していた本音をつい話してしまう。もとはギリシャのことわざで、ローマでもよく知られていた。",
+    use: "飲み会で本音が飛び出したときに" },
+  { j: "過ちは人の常", m: "誰でも間違える", la: "Errare humanum est", y: "エッラーレ・フーマーヌム・エスト", e: "🙈",
+    sit: "哲学者セネカの文章がもとになり、のちに格言として広まった",
+    sd: ["計算を間違えた会計係を、皇帝が許して", "占い師が、予言が外れたときの言い訳で", "先生が、ラテン語の宿題を間違えた生徒に"],
+    who: "哲学者セネカの言葉がもとになった格言",
+    s: "のちに「間違えるのは人の常、間違い続けるのは悪魔のしわざ」と続けて言われるようになった。英語の error も errare（さまよう）から。",
+    use: "失敗した人をなぐさめるときに" },
+  { j: "時は逃げ去る", m: "光陰矢のごとし", la: "Tempus fugit", y: "テンプス・フギト", e: "⏳",
+    sit: "詩人ウェルギリウスが、農業の心得をうたった詩『農耕詩』で",
+    sd: ["遅刻した元老院議員が、言い訳として", "日時計を作った職人が、完成品に彫って", "脱獄した囚人が、看守をからかって"],
+    who: "詩人ウェルギリウス（紀元前29年ごろ）",
+    s: "「しかし時は逃げていく、取り戻せない時が」という一節から。今では日時計や柱時計に刻まれる定番の言葉。",
+    use: "日本の「光陰矢のごとし」とほぼ同じ" },
+  { j: "愛はすべてに打ち勝つ", m: "愛の力にはかなわない", la: "Omnia vincit Amor", y: "オムニア・ウィンキト・アモル", e: "💘",
+    sit: "詩人ウェルギリウスが、羊飼いたちの恋をうたった詩『牧歌』で",
+    sd: ["アントニウスが、クレオパトラにプロポーズしたときに", "結婚式で、神官が新郎新婦に告げる決まり文句", "愛の女神ウェヌスの神殿の入口に刻まれた言葉"],
+    who: "詩人ウェルギリウス（紀元前1世紀）",
+    s: "続きは「だから我々も愛に従おう」。のちに画家カラヴァッジョが、この言葉を題にして勝ち誇るキューピッドを描いた。",
+    use: "結婚式のスピーチやタトゥーの定番フレーズ" },
+  { j: "運は勇者に味方する", m: "思い切って挑む者に幸運が来る", la: "Fortes fortuna adiuvat", y: "フォルテース・フォルトゥーナ・アドユウァト", e: "🦁",
+    sit: "火山が噴火したとき、博物学者の大プリニウスが救助の船を出しながら",
+    sd: ["ハンニバルが、真冬のアルプス越えを決めたときに", "剣闘士が、皇帝の前で命乞いをして", "戦車競走で、最下位の御者が逆転優勝して"],
+    who: "大プリニウス（79年）／もとは劇作家テレンティウスの言葉",
+    s: "79年のヴェスヴィオ火山の噴火のとき、大プリニウスはこの言葉を口にして、人々を救うため船で現地へ向かったと伝わる。彼はそこで命を落とした。",
+    use: "思い切って挑戦する人の背中を押すときに" },
+  { j: "敗者に災いあれ", m: "負けた者はみじめだ", la: "Vae victis", y: "ウァエ・ウィクティース", e: "⚖️",
+    sit: "ローマを占領したガリア人の王が、身代金を量る天秤に剣を上乗せして",
+    sd: ["カエサルが、ガリアを征服したときの演説で", "コロッセウムで、負けた剣闘士に観客が叫んで", "ローマがカルタゴに勝った日に、元老院で"],
+    who: "ガリア人の王ブレンヌス（紀元前390年ごろ）",
+    s: "ガリア人は引き上げる代わりに金を要求した。ローマ人が天秤のおもりがずるいと抗議すると、王ブレンヌスは自分の剣をおもりに上乗せしてこう言い放った。",
+    use: "負けた側は文句も言えない、という厳しさを表す" },
+  { j: "カルタゴは滅ぼされるべきである", m: "しつこく言い続けた主張", la: "Carthago delenda est", y: "カルターゴー・デーレンダ・エスト", e: "🔥",
+    sit: "政治家の大カトーが、どんな話題の演説でも最後に必ず付け加えた",
+    sd: ["ハンニバルに敗れた将軍が、ローマに逃げ帰って", "カルタゴ出身の商人が、ローマで店を開くときに", "皇帝アウグストゥスが、カルタゴの街を再建するときに"],
+    who: "政治家・大カトー（紀元前2世紀）",
+    s: "大カトーは、水道の話でも税金の話でも、演説の最後に「それにしてもカルタゴは滅ぼされるべきだ」と言ったという。紀元前146年、カルタゴは本当に滅ぼされた。",
+    use: "しつこく同じ主張をくり返すことのたとえにも" },
+  { j: "芸術は長く、人生は短し", m: "技を身につけるには長くかかるが、人生は短い", la: "Ars longa, vita brevis", y: "アルス・ロンガ・ウィータ・ブレウィス", e: "🎨",
+    sit: "もとはギリシャの医者ヒポクラテスが、医術の修業について語った言葉",
+    sd: ["彫刻家が、完成まで30年かかった像の前で", "皇帝ネロが、自分の歌の練習について", "年老いた画家が、ポンペイの壁画を描きながら"],
+    who: "医者ヒポクラテスの言葉を、セネカがラテン語で紹介",
+    s: "「医術を身につけるには長い時間がかかるのに、人生は短い」という意味。「芸術」と訳されることが多いが、もとは医学の話だった。",
+    use: "学びに終わりはない、という意味で" },
+  { j: "犬に注意", m: "2000年前の「猛犬注意」", la: "Cave canem", y: "カウェー・カネム", e: "🐕",
+    sit: "ポンペイの家の玄関の床に、鎖につながれた犬の絵と一緒に描かれていた",
+    sd: ["皇帝の宮殿で、番犬を飼い始めたときのお触れ", "ローマ兵が、敵の偵察犬を見つけて合図して", "ローマ建国の狼の像の前に立てられた注意書き"],
+    who: "ポンペイの「悲劇詩人の家」（1世紀）",
+    s: "79年の噴火で火山灰に埋もれたポンペイの家の玄関に、犬のモザイクと「CAVE CANEM」の文字がそのまま残っている。",
+    use: "今もイタリアのお土産やドアプレートで人気" },
+  { j: "人は人にとって狼である", m: "知らない相手は信用できない", la: "Homo homini lupus", y: "ホモー・ホミニー・ルプス", e: "🐺",
+    sit: "喜劇作家プラウトゥスの劇で、お金の貸し借りをめぐるセリフとして",
+    sd: ["狼に育てられたロムルスが、人間の町に戻って", "羊飼いが、狼に羊を盗まれたあとで", "皇帝カリグラが、元老院議員たちを罵って"],
+    who: "劇作家プラウトゥス（紀元前200年ごろ）",
+    s: "喜劇『ロバ物語』の「知らない相手にとって、人は狼だ」というセリフから。のちに哲学者ホッブズが人間の本性を語る言葉として使った。",
+    use: "人間どうしの争いの厳しさを語るときに" },
+  { j: "皇帝万歳、死にゆく者たちがご挨拶します", m: "命がけの戦いの前のあいさつ", la: "Ave Caesar, morituri te salutant", y: "アウェー・カエサル・モリトゥーリー・テー・サルータント", e: "🤺",
+    sit: "皇帝クラウディウスが開いた模擬海戦で、戦わされる囚人たちが叫んだ",
+    sd: ["剣闘士が毎回、試合の前に必ず言う決まり文句だった", "年老いた元老院議員が、皇帝に引退のあいさつで", "兵士たちが、遠い戦場へ出発する朝に"],
+    who: "歴史家スエトニウスの記録（52年）",
+    s: "剣闘士の決まり文句と思われがちだが、記録に残るのはこの一度だけ。皇帝が「元気でな」と返すと、彼らは「もう戦わなくていい」と受け取って戦いを拒んだという。",
+    use: "映画やマンガで剣闘士のセリフとしてよく使われる" },
+  { j: "SPQR（元老院とローマの人々）", m: "ローマという国の正式な名乗り", la: "Senatus Populusque Romanus", y: "セナートゥス・ポプルスクェ・ローマーヌス", e: "🦅",
+    sit: "軍旗や公共の建物に刻まれた国の名乗りで、今もローマのマンホールに入っている",
+    sd: ["皇帝が手紙の最後に書いた「さようなら」の略", "ローマ最強の4つの軍団の頭文字", "剣闘士の試合のルールを表す略号"],
+    who: "共和政ローマ以来の国の名乗り",
+    s: "「元老院とローマの人々」の頭文字。共和政の時代から使われ、今もローマ市の紋章や街のマンホールのふたに SPQR の文字が入っている。",
+    use: "ローマに行ったら、足元のマンホールを見てみよう" },
+];
+
+const TOTAL = 10;
+const RANKS = [
+  { min: 0,  la: "PEREGRINVS", ja: "ローマ観光客", c: "まずはローマの街を歩いてみよう。もう一回やればきっと上達！" },
+  { min: 4,  la: "CIVIS",      ja: "ローマ市民",   c: "広場の演説を聞いてうなずけるレベル。" },
+  { min: 7,  la: "ORATOR",     ja: "名演説家",     c: "元老院でも拍手がもらえそう！" },
+  { min: 10, la: "CICERO",     ja: "キケロ級",     c: "全問正解！ローマ一の弁論家キケロも顔負け。" },
+];
+const BEST_KEY = "roman-maxim-quiz-best";
+
+function toRoman(n) {
+  if (n === 0) return "NIHIL";
+  const map = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let out = "";
+  for (const [v, s] of map) while (n >= v) { out += s; n -= v; }
+  return out;
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function loadBest() {
+  try { const v = parseInt(localStorage.getItem(BEST_KEY), 10); return isNaN(v) ? null : v; } catch (e) { return null; }
+}
+function saveBest(v) {
+  try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) {}
+}
+
+const $ = (id) => document.getElementById(id);
+const screens = { start: $("screen-start"), quiz: $("screen-quiz"), result: $("screen-result") };
+let state = null;
+
+function show(name) {
+  for (const k in screens) screens[k].hidden = (k !== name);
+  window.scrollTo({ top: 0 });
+}
+function renderBest() {
+  const best = loadBest();
+  const el = $("best");
+  if (best === null) { el.hidden = true; return; }
+  el.hidden = false;
+  el.textContent = "これまでの最高記録：" + best + " / " + TOTAL + "問";
+}
+function goHome() {
+  state = null;
+  renderBest();
+  show("start");
+  $("btn-start").focus({ preventScroll: true });
+}
+function startGame() {
+  state = { order: shuffle(MAXIMS).slice(0, TOTAL), idx: 0, score: 0, answered: false, missed: [] };
+  show("quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.order[state.idx];
+  state.answered = false;
+  $("q-num").innerHTML = "第" + (state.idx + 1) + "問 <small>/ " + TOTAL + "</small>";
+  $("q-score").textContent = "正解 " + state.score;
+  $("q-bar").style.width = (state.idx / TOTAL * 100) + "%";
+  $("q-pic").textContent = q.e;
+  $("q-pic").style.setProperty("--pc", "var(--c" + (state.idx % 4 + 1) + ")");
+  $("q-jp").textContent = q.j;
+  $("q-mean").innerHTML = "<b>意味</b>";
+  $("q-mean").append(q.m);
+  $("q-yomi").innerHTML = "";
+  const laSpan = document.createElement("span");
+  laSpan.textContent = q.la;
+  $("q-yomi").append(laSpan, "（" + q.y + "）");
+  $("q-feedback").hidden = true;
+
+  const opts = shuffle([{ t: q.sit, ok: true }, ...q.sd.map((t) => ({ t, ok: false }))]);
+  const box = $("q-choices");
+  box.innerHTML = "";
+  opts.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.id = "choice-" + i;
+    b.dataset.ok = opt.ok ? "1" : "0";
+    b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="txt"></span>';
+    b.querySelector(".txt").textContent = opt.t;
+    b.addEventListener("click", () => answer(b));
+    box.appendChild(b);
+  });
+}
+
+function answer(btn) {
+  if (!state || state.answered) return;
+  state.answered = true;
+  const q = state.order[state.idx];
+  const ok = btn.dataset.ok === "1";
+  document.querySelectorAll(".choice").forEach((b) => {
+    b.disabled = true;
+    if (b.dataset.ok === "1") b.classList.add("correct");
+    else if (b === btn) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  if (ok) state.score++;
+  else state.missed.push(q);
+
+  const v = $("q-verdict");
+  v.className = "verdict " + (ok ? "ok" : "ng");
+  v.textContent = ok ? "せいかい！" : "ざんねん… 正解は緑の選択肢！";
+  $("q-who").textContent = q.who;
+  $("q-story").textContent = q.s;
+  $("q-use").innerHTML = "";
+  const label = document.createElement("b");
+  label.textContent = "いまの使い方";
+  $("q-use").append(label, q.use);
+  $("q-score").textContent = "正解 " + state.score;
+  $("q-bar").style.width = ((state.idx + 1) / TOTAL * 100) + "%";
+  $("btn-next").textContent = state.idx + 1 < TOTAL ? "次の問題へ" : "結果を見る！";
+  $("q-feedback").hidden = false;
+  $("btn-next").focus({ preventScroll: true });
+  $("q-feedback").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+
+function next() {
+  if (!state || !state.answered) return;
+  state.idx++;
+  if (state.idx < TOTAL) renderQuestion();
+  else renderResult();
+}
+
+function renderResult() {
+  const s = state.score;
+  $("r-big").innerHTML = s + "<small> / " + TOTAL + "</small>";
+  $("r-roman").textContent = "ローマ数字だと " + toRoman(s) + " / X";
+  const rank = RANKS.filter((r) => s >= r.min).pop();
+  $("r-rank-ja").textContent = rank.ja;
+  $("r-rank-la").textContent = rank.la;
+  $("r-comment").textContent = rank.c;
+
+  const best = loadBest();
+  if (best === null || s > best) saveBest(s);
+
+  const list = $("r-list");
+  list.innerHTML = "";
+  state.missed.forEach((q) => {
+    const li = document.createElement("li");
+    const w = document.createElement("span"); w.className = "w"; w.textContent = q.e + " " + q.j;
+    const o = document.createElement("span"); o.className = "o"; o.textContent = "→ " + q.sit;
+    li.append(w, o);
+    list.appendChild(li);
+  });
+  $("r-review").hidden = state.missed.length === 0;
+  show("result");
+  $("btn-retry").focus({ preventScroll: true });
+}
+
+$("btn-start").addEventListener("click", startGame);
+$("btn-next").addEventListener("click", next);
+$("btn-retry").addEventListener("click", startGame);
+$("btn-home").addEventListener("click", goHome);
+$("btn-quit").addEventListener("click", goHome);
+
+document.addEventListener("keydown", (e) => {
+  if (screens.quiz.hidden || !state) return;
+  if (!state.answered && /^[1-4]$/.test(e.key)) {
+    const b = document.getElementById("choice-" + (parseInt(e.key, 10) - 1));
+    if (b) answer(b);
+  } else if (state.answered && e.key === "Enter" && document.activeElement !== $("btn-next")) {
+    next();
+  }
+});
+
+$("total-count").textContent = MAXIMS.length;
+renderBest();
+</script>
+</body>
+</html>

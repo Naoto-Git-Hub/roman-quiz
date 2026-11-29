@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ローマクイズ</title>
+<meta name="description" content="古代ローマ生まれの言葉と名言を楽しく学べるクイズ集">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+:root {
+  --bg: #DDF3FF; --dot: #FFFFFF; --surface: #FFFFFF; --ink: #2B2545; --muted: #6C6688; --line: #2B2545;
+  --c1: #FF6F91; --c2: #FFC23D; --c3: #3FCDA0; --c4: #5BA8FF;
+  --display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+  color: var(--ink); font-family: var(--display); font-weight: 500; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 48px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+header { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pre { font-weight: 800; font-size: 15px; letter-spacing: 0.1em; background: var(--ink); color: var(--bg); padding: 2px 14px; border-radius: 999px; }
+h1 { margin: 0; font-weight: 800; font-size: clamp(36px, 10vw, 56px); line-height: 1.2; }
+h1 span { display: inline-block; color: var(--ch); -webkit-text-stroke: 1.5px var(--line); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--line); }
+h1 span:nth-child(4n+1) { --ch: var(--c1); transform: rotate(-4deg); }
+h1 span:nth-child(4n+2) { --ch: var(--c2); transform: translateY(-3px) rotate(3deg); }
+h1 span:nth-child(4n+3) { --ch: var(--c3); transform: rotate(-2deg); }
+h1 span:nth-child(4n+4) { --ch: var(--c4); transform: translateY(2px) rotate(4deg); }
+.sub { margin: 0; color: var(--muted); font-size: 14px; }
+.menu { display: grid; gap: 18px; }
+.item {
+  display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center;
+  text-decoration: none; color: var(--ink);
+  background: var(--surface); border: 3px solid var(--line); border-radius: 22px; box-shadow: 6px 6px 0 var(--line);
+  padding: 20px 22px; transition: transform .1s, box-shadow .1s;
+}
+.item:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--line); }
+.item:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--line); }
+.item:focus-visible { outline: 3px solid var(--c4); outline-offset: 4px; }
+.icon { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 40px; border: 3px solid var(--line); font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.item:nth-child(1) .icon { background: var(--c2); }
+.item:nth-child(2) .icon { background: var(--c1); }
+.item h2 { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.4; }
+.item p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+footer { text-align: center; color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="pre">古代ローマであそぼう</span>
+    <h1 aria-label="ローマクイズ"><span>ロ</span><span>ー</span><span>マ</span><span>ク</span><span>イ</span><span>ズ</span></h1>
+    <p class="sub">いつもの言葉や名セリフのルーツは、2000年前のローマにあった。</p>
+  </header>
+  <nav class="menu">
+    <a class="item" href="etymology.html">
+      <span class="icon" aria-hidden="true">🏛️</span>
+      <span>
+        <h2>ことばクイズ</h2>
+        <p>バス、筋肉、ワクチン…身近な言葉の語源をラテン語から当てよう（全43語）</p>
+      </span>
+    </a>
+    <a class="item" href="maxims.html">
+      <span class="icon" aria-hidden="true">📜</span>
+      <span>
+        <h2>めいげんクイズ</h2>
+        <p>「賽は投げられた」は誰がどんな場面で言った？名言の舞台裏を当てよう（全25問）</p>
+      </span>
+    </a>
+  </nav>
+  <footer>語源や名言の出どころには諸説あるものも含みます。</footer>
+</div>
+</body>
+</html>
