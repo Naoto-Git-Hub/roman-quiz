@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ハンニバルと象のアルプスこえ｜よくわかる ローマのれきし</title>
+<meta name="description" content="象をつれて、雪の山をこえてきた天才将軍がいたよ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="index.html">← 年表にもどる</a><a href="../">クイズであそぶ</a></nav>
+
+  <header class="mast">
+    <span class="yearchip">紀元前218年（いまから約2240年前）</span>
+    
+    <h1>ハンニバルと象のアルプスこえ</h1>
+  </header>
+
+  <div class="scene" role="img" aria-label="ハンニバルと象のアルプスこえのイラスト" style="--sky1:#BFE6FF;--sky2:#F4FBFF;--ground:#FFFFFF"><span class="it" style="left:22%;top:38%;font-size:6em;--r:0deg;--d:0.0s">🏔️</span><span class="it" style="left:50%;top:30%;font-size:7em;--r:0deg;--d:0.4s">🏔️</span><span class="it" style="left:74%;top:16%;font-size:2.2em;--r:0deg;--d:0.8s">❄️</span><span class="it" style="left:36%;top:12%;font-size:1.8em;--r:0deg;--d:1.2s">❄️</span><span class="it" style="left:46%;top:70%;font-size:5.6em;--r:0deg;--d:1.6s">🐘</span><span class="it" style="left:72%;top:74%;font-size:4em;--r:0deg;--d:2.0s">🐘</span></div>
+
+  <p class="catch">象をつれて、雪の山をこえてきた天才将軍がいたよ。</p>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📚</span>どんなことがあったの？</h2>
+    <ol class="steps">
+      <li><span class="no" style="--cc:var(--c4)" aria-hidden="true">⛵</span><div><h3>ライバルの国・カルタゴ</h3><p>海のむこう、いまのアフリカのチュニジアにあったカルタゴという国は、ローマのライバル。地中海をめぐって、何度も戦争をしました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c5)" aria-hidden="true">🐘</span><div><h3>まさかの道</h3><p>カルタゴの将軍ハンニバルは、ローマ人が思いもしない道をえらびます。スペインから象をつれて、雪のアルプス山脈をこえ、イタリアに入ってきたのです。</p></div></li>
+      <li><span class="no" style="--cc:var(--c1)" aria-hidden="true">😱</span><div><h3>ローマ大ピンチ</h3><p>ハンニバルは、カンナエの戦いなどでローマ軍に大勝利。ローマは、ほろびる手前まで追いつめられました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c2)" aria-hidden="true">🛡️</span><div><h3>スキピオの大逆転</h3><p>ローマの若い将軍スキピオは、反対にカルタゴの国へせめこみます。あわてて帰ってきたハンニバルを、紀元前202年のザマの戦いでやぶりました。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">💡</span>へぇ〜！ポイント</h2>
+    <ul class="wow"><li>アルプスをこえたとき、象は37頭いたと言われるよ。でも寒さや戦いで、ほとんどが死んでしまったんだ。</li><li>ローマでは「ハンニバルが門の前にいるぞ！」が、子どもをこわがらせる言葉になったんだって。</li></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">🔗</span>いまにつながる</h2>
+    <p class="today">ハンニバルの作戦は、2000年以上たったいまでも、世界中の軍の学校で勉強されているよ。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📖</span>ことばメモ</h2>
+    <dl class="words"><dt>将軍</dt><dd>軍隊をひきいるリーダー。</dd></dl>
+  </section>
+  <section class="card quiz">
+    <h2><span class="em" aria-hidden="true">❓</span>ミニクイズ</h2>
+    <p class="q">ハンニバルがアルプスこえにつれてきた動物は？</p>
+    <div class="opts"><button type="button" id="opt-0" data-ok="0">ライオン</button><button type="button" id="opt-1" data-ok="1">象</button><button type="button" id="opt-2" data-ok="0">ラクダ</button></div>
+    <p class="ans" id="ans" hidden></p>
+  </section>
+
+  <nav class="pager">
+    <a class="prev" href="geese.html"><span class="lbl">← ひとつ前</span><span class="t">ガチョウがローマをすくった</span></a>
+    <a class="next" href="spartacus.html"><span class="lbl">つぎの出来事 →</span><span class="t">スパルタクスの反乱</span></a>
+  </nav>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".quiz button");
+      var ans = document.getElementById("ans");
+      var exp = "戦いに使う象をつれて、雪の山をこえたんだ。";
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.dataset.ok === "1";
+          btns.forEach(function (x) { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("correct"); });
+          if (!ok) b.classList.add("wrong");
+          ans.className = "ans " + (ok ? "ok" : "ng");
+          ans.textContent = (ok ? "せいかい！ " : "ざんねん！ ") + exp;
+          ans.hidden = false;
+        });
+      });
+    })();
+  </script>
+  <footer>出来事の年や数字には、いくつかの説があるものもあります。伝説のお話には「伝説」マークをつけています。</footer>
+</div>
+</body>
+</html>

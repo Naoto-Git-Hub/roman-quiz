@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>コンスタンティヌスと新しい都｜よくわかる ローマのれきし</title>
+<meta name="description" content="禁止されていたキリスト教をみとめ、東に新しい都をつくったよ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="index.html">← 年表にもどる</a><a href="../">クイズであそぶ</a></nav>
+
+  <header class="mast">
+    <span class="yearchip">313年（いまから約1710年前）</span>
+    
+    <h1>コンスタンティヌスと新しい都</h1>
+  </header>
+
+  <div class="scene" role="img" aria-label="コンスタンティヌスと新しい都のイラスト" style="--sky1:#9FDBFF;--sky2:#E2F5FF;--ground:#9BE08A"><span class="it" style="left:50%;top:20%;font-size:4.4em;--r:0deg;--d:0.0s">☀️</span><span class="it" style="left:26%;top:58%;font-size:4.6em;--r:-8deg;--d:0.4s">🛡️</span><span class="it" style="left:50%;top:66%;font-size:4em;--r:0deg;--d:0.8s">📜</span><span class="it" style="left:78%;top:60%;font-size:5em;--r:0deg;--d:1.2s">🏙️</span></div>
+
+  <p class="catch">禁止されていたキリスト教をみとめ、東に新しい都をつくったよ。</p>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📚</span>どんなことがあったの？</h2>
+    <ol class="steps">
+      <li><span class="no" style="--cc:var(--c1)" aria-hidden="true">🙏</span><div><h3>たくさんの神さま</h3><p>ローマ人は、ユピテルやウェヌスなど、たくさんの神さまを信じていました。新しく広まったキリスト教は長いあいだ禁止され、信じる人がひどい目にあうこともありました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c2)" aria-hidden="true">☀️</span><div><h3>空のふしぎなしるし</h3><p>コンスタンティヌスは、大事な戦いの前に、空にふしぎなしるしを見たと伝えられています。兵士の盾にキリスト教のしるしをかかせて戦い、勝利しました（312年）。</p></div></li>
+      <li><span class="no" style="--cc:var(--c3)" aria-hidden="true">📜</span><div><h3>「どの神さまを信じてもいい」</h3><p>313年、コンスタンティヌスたちは「どの宗教を信じてもよい」というきまりを出しました（ミラノ勅令）。これでキリスト教もみとめられるようになりました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c4)" aria-hidden="true">🏙️</span><div><h3>東に新しい都</h3><p>330年、コンスタンティヌスは東の町ビザンティウムを新しい都にしました。これが「コンスタンティノープル」、いまのトルコのイスタンブールです。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">💡</span>へぇ〜！ポイント</h2>
+    <ul class="wow"><li>イスタンブールは、このあと1000年以上も東ローマ帝国の都として栄えたよ。</li></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">🔗</span>いまにつながる</h2>
+    <p class="today">イスタンブールは、いまもヨーロッパとアジアのさかいめにある大都市。ローマ時代の水道橋や城壁が残っているよ。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📖</span>ことばメモ</h2>
+    <dl class="words"><dt>勅令</dt><dd>皇帝が出したきまり。</dd><dt>宗教</dt><dd>神さまや仏さまなどを信じる教え。</dd></dl>
+  </section>
+  <section class="card quiz">
+    <h2><span class="em" aria-hidden="true">❓</span>ミニクイズ</h2>
+    <p class="q">コンスタンティヌスがつくった新しい都は、いまのどこ？</p>
+    <div class="opts"><button type="button" id="opt-0" data-ok="0">パリ</button><button type="button" id="opt-1" data-ok="1">イスタンブール</button><button type="button" id="opt-2" data-ok="0">カイロ</button></div>
+    <p class="ans" id="ans" hidden></p>
+  </section>
+
+  <nav class="pager">
+    <a class="prev" href="trajan.html"><span class="lbl">← ひとつ前</span><span class="t">ローマがいちばん大きくなった</span></a>
+    <a class="next" href="fall.html"><span class="lbl">つぎの出来事 →</span><span class="t">西ローマ帝国のおわり</span></a>
+  </nav>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".quiz button");
+      var ans = document.getElementById("ans");
+      var exp = "いまのトルコのイスタンブールだよ。";
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.dataset.ok === "1";
+          btns.forEach(function (x) { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("correct"); });
+          if (!ok) b.classList.add("wrong");
+          ans.className = "ans " + (ok ? "ok" : "ng");
+          ans.textContent = (ok ? "せいかい！ " : "ざんねん！ ") + exp;
+          ans.hidden = false;
+        });
+      });
+    })();
+  </script>
+  <footer>出来事の年や数字には、いくつかの説があるものもあります。伝説のお話には「伝説」マークをつけています。</footer>
+</div>
+</body>
+</html>

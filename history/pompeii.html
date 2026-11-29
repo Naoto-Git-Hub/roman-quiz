@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ポンペイが火山にうまる｜よくわかる ローマのれきし</title>
+<meta name="description" content="1日で火山灰にうまった町が、1700年後にそのまま見つかったよ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="index.html">← 年表にもどる</a><a href="../">クイズであそぶ</a></nav>
+
+  <header class="mast">
+    <span class="yearchip">79年（いまから約1950年前）</span>
+    
+    <h1>ポンペイが火山にうまる</h1>
+  </header>
+
+  <div class="scene" role="img" aria-label="ポンペイが火山にうまるのイラスト" style="--sky1:#FF9F8A;--sky2:#FFD9C4;--ground:#B9A68E"><span class="it" style="left:64%;top:34%;font-size:7em;--r:0deg;--d:0.0s">🌋</span><span class="it" style="left:46%;top:14%;font-size:3.4em;--r:0deg;--d:0.4s">💨</span><span class="it" style="left:26%;top:70%;font-size:5em;--r:0deg;--d:0.8s">🏘️</span><span class="it" style="left:50%;top:80%;font-size:2.6em;--r:0deg;--d:1.2s">🍞</span><span class="it" style="left:78%;top:78%;font-size:3em;--r:0deg;--d:1.6s">🐕</span></div>
+
+  <p class="catch">1日で火山灰にうまった町が、1700年後にそのまま見つかったよ。</p>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📚</span>どんなことがあったの？</h2>
+    <ol class="steps">
+      <li><span class="no" style="--cc:var(--c3)" aria-hidden="true">🏘️</span><div><h3>にぎやかな町</h3><p>ポンペイは、イタリア南部の海に近い、にぎやかな町。パン屋さん、お風呂屋さん、劇場もありました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c4)" aria-hidden="true">🌋</span><div><h3>火山の大噴火</h3><p>79年、近くのヴェスヴィオ火山が大噴火しました。空から軽石や火山灰がふりそそぎ、さらに熱いガスと灰が、ものすごい速さで町をおそいました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c5)" aria-hidden="true">⏳</span><div><h3>町がまるごとうまる</h3><p>ポンペイは、数メートルの灰の下にうまってしまいました。そして、そこに町があったことも、長いあいだ忘れられてしまいます。</p></div></li>
+      <li><span class="no" style="--cc:var(--c1)" aria-hidden="true">⛏️</span><div><h3>1700年ぶりの発見</h3><p>1700年代に発掘がはじまると、道や家、かべの絵、パンの焼きがまで、当時のままの町が出てきました。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">💡</span>へぇ〜！ポイント</h2>
+    <ul class="wow"><li>焼きがまからは、炭になったパンが見つかっているよ。</li><li>かべには、らくがきや選挙のポスターも残っていたんだ。2000年前の人も、いまの人とあまり変わらないね。</li><li>玄関のゆかに「犬に注意」と書かれた家もあったよ。</li></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">🔗</span>いまにつながる</h2>
+    <p class="today">ポンペイは世界遺産。いまでも発掘がつづいていて、新しい発見がニュースになっているよ。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📖</span>ことばメモ</h2>
+    <dl class="words"><dt>発掘</dt><dd>土の中にうまったものを、ほり出すこと。</dd></dl>
+  </section>
+  <section class="card quiz">
+    <h2><span class="em" aria-hidden="true">❓</span>ミニクイズ</h2>
+    <p class="q">ポンペイの町をうめてしまったのは？</p>
+    <div class="opts"><button type="button" id="opt-0" data-ok="0">大きな地震</button><button type="button" id="opt-1" data-ok="1">火山の噴火</button><button type="button" id="opt-2" data-ok="0">大洪水</button></div>
+    <p class="ans" id="ans" hidden></p>
+  </section>
+
+  <nav class="pager">
+    <a class="prev" href="augustus.html"><span class="lbl">← ひとつ前</span><span class="t">はじめての皇帝アウグストゥス</span></a>
+    <a class="next" href="colosseum.html"><span class="lbl">つぎの出来事 →</span><span class="t">コロッセウムの完成</span></a>
+  </nav>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".quiz button");
+      var ans = document.getElementById("ans");
+      var exp = "ヴェスヴィオ火山の噴火で、灰にうまってしまったんだ。";
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.dataset.ok === "1";
+          btns.forEach(function (x) { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("correct"); });
+          if (!ok) b.classList.add("wrong");
+          ans.className = "ans " + (ok ? "ok" : "ng");
+          ans.textContent = (ok ? "せいかい！ " : "ざんねん！ ") + exp;
+          ans.hidden = false;
+        });
+      });
+    })();
+  </script>
+  <footer>出来事の年や数字には、いくつかの説があるものもあります。伝説のお話には「伝説」マークをつけています。</footer>
+</div>
+</body>
+</html>

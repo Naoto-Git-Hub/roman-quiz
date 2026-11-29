@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>西ローマ帝国のおわり｜よくわかる ローマのれきし</title>
+<meta name="description" content="1200年以上つづいたローマの国の、西半分がおわったよ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="index.html">← 年表にもどる</a><a href="../">クイズであそぶ</a></nav>
+
+  <header class="mast">
+    <span class="yearchip">476年（いまから約1550年前）</span>
+    
+    <h1>西ローマ帝国のおわり</h1>
+  </header>
+
+  <div class="scene" role="img" aria-label="西ローマ帝国のおわりのイラスト" style="--sky1:#FFB59E;--sky2:#FFE0C2;--ground:#B7C69A"><span class="it" style="left:30%;top:50%;font-size:6em;--r:-6deg;--d:0.0s">🏛️</span><span class="it" style="left:42%;top:34%;font-size:3.4em;--r:0deg;--d:0.4s">💥</span><span class="it" style="left:70%;top:64%;font-size:5em;--r:0deg;--d:0.8s">🐎</span><span class="it" style="left:82%;top:22%;font-size:3.6em;--r:0deg;--d:1.2s">🌅</span></div>
+
+  <p class="catch">1200年以上つづいたローマの国の、西半分がおわったよ。</p>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📚</span>どんなことがあったの？</h2>
+    <ol class="steps">
+      <li><span class="no" style="--cc:var(--c2)" aria-hidden="true">↔️</span><div><h3>東と西にわかれる</h3><p>国が大きすぎて、ひとりの皇帝では守りきれません。395年、ローマ帝国は東と西にわかれ、それぞれに皇帝がいるようになりました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c3)" aria-hidden="true">🐎</span><div><h3>ゲルマン人がやってくる</h3><p>北や東から、ゲルマン人とよばれる人たちが次々にローマの土地に入ってきました。410年には、ローマの町がうばわれ、あらされてしまいます。</p></div></li>
+      <li><span class="no" style="--cc:var(--c4)" aria-hidden="true">👦</span><div><h3>さいごの皇帝</h3><p>476年、ゲルマン人の将軍オドアケルが、西ローマの若い皇帝ロムルス・アウグストゥルスをやめさせました。これで西ローマ帝国はおわりました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c5)" aria-hidden="true">🏰</span><div><h3>東は1000年つづいた</h3><p>でも東ローマ帝国は、そのあとも1453年まで、約1000年もつづきました。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">💡</span>へぇ〜！ポイント</h2>
+    <ul class="wow"><li>さいごの皇帝の名前は「ロムルス」。ローマをつくったと言われる人と同じ名前なんだ。「アウグストゥルス」は「小さなアウグストゥス」という意味。はじまりとおわりが同じ名前なんて、ふしぎだね。</li></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">🔗</span>いまにつながる</h2>
+    <p class="today">ローマの言葉ラテン語は、イタリア語・フランス語・スペイン語などに変わって、いまも生きているよ。アルファベット、カレンダー、法律…ローマ生まれのものは、いまも身のまわりにいっぱい！</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📖</span>ことばメモ</h2>
+    <dl class="words"><dt>ゲルマン人</dt><dd>いまのドイツのあたりなど、ローマの北に住んでいた人たち。</dd></dl>
+  </section>
+  <section class="card quiz">
+    <h2><span class="em" aria-hidden="true">❓</span>ミニクイズ</h2>
+    <p class="q">東ローマ帝国がおわったのは何年？</p>
+    <div class="opts"><button type="button" id="opt-0" data-ok="0">476年</button><button type="button" id="opt-1" data-ok="1">1453年</button><button type="button" id="opt-2" data-ok="0">2000年</button></div>
+    <p class="ans" id="ans" hidden></p>
+  </section>
+
+  <nav class="pager">
+    <a class="prev" href="constantine.html"><span class="lbl">← ひとつ前</span><span class="t">コンスタンティヌスと新しい都</span></a>
+    <a class="next" href="index.html"><span class="lbl">さいごまで読んだね！</span><span class="t">年表にもどる</span></a>
+  </nav>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".quiz button");
+      var ans = document.getElementById("ans");
+      var exp = "1453年。西がおわってから、さらに約1000年つづいたんだ。";
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.dataset.ok === "1";
+          btns.forEach(function (x) { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("correct"); });
+          if (!ok) b.classList.add("wrong");
+          ans.className = "ans " + (ok ? "ok" : "ng");
+          ans.textContent = (ok ? "せいかい！ " : "ざんねん！ ") + exp;
+          ans.hidden = false;
+        });
+      });
+    })();
+  </script>
+  <footer>出来事の年や数字には、いくつかの説があるものもあります。伝説のお話には「伝説」マークをつけています。</footer>
+</div>
+</body>
+</html>

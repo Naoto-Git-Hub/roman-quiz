@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>はじめての皇帝アウグストゥス｜よくわかる ローマのれきし</title>
+<meta name="description" content="長い戦争を終わらせて、200年つづく平和のはじまりをつくったよ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="index.html">← 年表にもどる</a><a href="../">クイズであそぶ</a></nav>
+
+  <header class="mast">
+    <span class="yearchip">紀元前27年（いまから約2050年前）</span>
+    
+    <h1>はじめての皇帝アウグストゥス</h1>
+  </header>
+
+  <div class="scene" role="img" aria-label="はじめての皇帝アウグストゥスのイラスト" style="--sky1:#9FDBFF;--sky2:#E2F5FF;--ground:#9BE08A"><span class="it" style="left:50%;top:30%;font-size:5.2em;--r:0deg;--d:0.0s">👑</span><span class="it" style="left:22%;top:22%;font-size:3.6em;--r:-10deg;--d:0.4s">🕊️</span><span class="it" style="left:78%;top:20%;font-size:3em;--r:10deg;--d:0.8s">🕊️</span><span class="it" style="left:24%;top:70%;font-size:4em;--r:0deg;--d:1.2s">⛵</span><span class="it" style="left:76%;top:68%;font-size:4.4em;--r:0deg;--d:1.6s">🏛️</span></div>
+
+  <p class="catch">長い戦争を終わらせて、200年つづく平和のはじまりをつくったよ。</p>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📚</span>どんなことがあったの？</h2>
+    <ol class="steps">
+      <li><span class="no" style="--cc:var(--c2)" aria-hidden="true">👦</span><div><h3>カエサルのあとつぎ</h3><p>オクタウィアヌスは、カエサルの親せきの若者。カエサルの遺言であとつぎ（養子）になり、18さいでいきなり政治の世界に入りました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c3)" aria-hidden="true">⚓</span><div><h3>海の上の決戦</h3><p>ライバルのアントニウスは、エジプトの女王クレオパトラと手を組みます。オクタウィアヌスは紀元前31年、アクティウムの海戦でふたりをやぶりました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c4)" aria-hidden="true">👑</span><div><h3>「アウグストゥス」に</h3><p>紀元前27年、元老院から「アウグストゥス（尊い人）」という名前をおくられ、ローマではじめての皇帝になりました。でも本人は「わたしは市民の代表にすぎない」と言って、王さまのようにいばらないようにしました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c5)" aria-hidden="true">🕊️</span><div><h3>ローマの平和</h3><p>このあと約200年、ローマでは大きな戦争の少ない時代がつづきます。これを「パクス・ロマーナ（ローマの平和）」とよびます。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">💡</span>へぇ〜！ポイント</h2>
+    <ul class="wow"><li>アウグストゥスは「わたしはレンガのローマを受けつぎ、大理石のローマを残した」と自まんしたんだって。</li><li>8月（August）は、アウグストゥスの名前から来ているよ。</li></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">🔗</span>いまにつながる</h2>
+    <p class="today">道路や水道、郵便のようなしくみが広い国じゅうにととのえられ、ローマの平和な時代のくらしは、いまのヨーロッパのもとになったよ。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📖</span>ことばメモ</h2>
+    <dl class="words"><dt>皇帝</dt><dd>国でいちばんえらい人。王さまよりも広い国をおさめる。</dd><dt>養子</dt><dd>親子として家族にむかえられた人。</dd></dl>
+  </section>
+  <section class="card quiz">
+    <h2><span class="em" aria-hidden="true">❓</span>ミニクイズ</h2>
+    <p class="q">「アウグストゥス」の意味は？</p>
+    <div class="opts"><button type="button" id="opt-0" data-ok="1">尊い人</button><button type="button" id="opt-1" data-ok="0">力もちの人</button><button type="button" id="opt-2" data-ok="0">背の高い人</button></div>
+    <p class="ans" id="ans" hidden></p>
+  </section>
+
+  <nav class="pager">
+    <a class="prev" href="caesar.html"><span class="lbl">← ひとつ前</span><span class="t">カエサル、ルビコン川をわたる</span></a>
+    <a class="next" href="pompeii.html"><span class="lbl">つぎの出来事 →</span><span class="t">ポンペイが火山にうまる</span></a>
+  </nav>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".quiz button");
+      var ans = document.getElementById("ans");
+      var exp = "元老院がおくった「尊い人」という意味の名前だよ。";
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.dataset.ok === "1";
+          btns.forEach(function (x) { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("correct"); });
+          if (!ok) b.classList.add("wrong");
+          ans.className = "ans " + (ok ? "ok" : "ng");
+          ans.textContent = (ok ? "せいかい！ " : "ざんねん！ ") + exp;
+          ans.hidden = false;
+        });
+      });
+    })();
+  </script>
+  <footer>出来事の年や数字には、いくつかの説があるものもあります。伝説のお話には「伝説」マークをつけています。</footer>
+</div>
+</body>
+</html>

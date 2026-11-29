@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>スパルタクスの反乱｜よくわかる ローマのれきし</title>
+<meta name="description" content="どれいの剣闘士が、自由をもとめて立ち上がったよ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="index.html">← 年表にもどる</a><a href="../">クイズであそぶ</a></nav>
+
+  <header class="mast">
+    <span class="yearchip">紀元前73年（いまから約2100年前）</span>
+    
+    <h1>スパルタクスの反乱</h1>
+  </header>
+
+  <div class="scene" role="img" aria-label="スパルタクスの反乱のイラスト" style="--sky1:#FFB8A0;--sky2:#FFE4D2;--ground:#D9B98C"><span class="it" style="left:76%;top:36%;font-size:6em;--r:0deg;--d:0.0s">🌋</span><span class="it" style="left:30%;top:44%;font-size:4.4em;--r:-30deg;--d:0.4s">🗡️</span><span class="it" style="left:46%;top:50%;font-size:3.6em;--r:0deg;--d:0.8s">⛓️</span><span class="it" style="left:26%;top:70%;font-size:4em;--r:0deg;--d:1.2s">💪</span><span class="it" style="left:54%;top:74%;font-size:3em;--r:0deg;--d:1.6s">🔥</span><span class="it" style="left:76%;top:76%;font-size:3.4em;--r:0deg;--d:2.0s">🙌</span></div>
+
+  <p class="catch">どれいの剣闘士が、自由をもとめて立ち上がったよ。</p>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📚</span>どんなことがあったの？</h2>
+    <ol class="steps">
+      <li><span class="no" style="--cc:var(--c5)" aria-hidden="true">🗡️</span><div><h3>剣闘士ってなに？</h3><p>剣闘士は、見物人の前で命がけの戦いを見せる人たち。その多くは、どれい（自由がなく、お金で売り買いされる人）でした。</p></div></li>
+      <li><span class="no" style="--cc:var(--c1)" aria-hidden="true">🏃</span><div><h3>学校からのだっそう</h3><p>剣闘士のスパルタクスは、なかま約70人と、剣闘士の学校から逃げ出しました。台所の包丁などを武器にしたと言われます。</p></div></li>
+      <li><span class="no" style="--cc:var(--c2)" aria-hidden="true">🌋</span><div><h3>火山の上の作戦</h3><p>ヴェスヴィオ火山にたてこもり、ローマ軍にかこまれたときは、ブドウのつるでなわばしごを作ってがけを降り、うしろからローマ軍をおどろかせました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c3)" aria-hidden="true">👥</span><div><h3>大きな軍団に</h3><p>自由をもとめる人たちが次々に集まり、10万人をこえたとも言われます。ローマ軍を何度もやぶりましたが、最後はクラッススという将軍の軍に負けてしまいました。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">💡</span>へぇ〜！ポイント</h2>
+    <ul class="wow"><li>スパルタクスたちがたてこもったヴェスヴィオ火山は、約150年後にポンペイの町をうめてしまう火山と同じなんだ。</li></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">🔗</span>いまにつながる</h2>
+    <p class="today">スパルタクスは「自由のために戦った人」として、映画やドラマ、バレエにもなっているよ。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📖</span>ことばメモ</h2>
+    <dl class="words"><dt>どれい</dt><dd>自由がなく、お金で売り買いされた人。ローマにはたくさんいた。</dd><dt>反乱</dt><dd>えらい人や国にさからって、戦いをおこすこと。</dd></dl>
+  </section>
+  <section class="card quiz">
+    <h2><span class="em" aria-hidden="true">❓</span>ミニクイズ</h2>
+    <p class="q">スパルタクスはもともと何をしていた人？</p>
+    <div class="opts"><button type="button" id="opt-0" data-ok="0">将軍</button><button type="button" id="opt-1" data-ok="1">剣闘士</button><button type="button" id="opt-2" data-ok="0">王さま</button></div>
+    <p class="ans" id="ans" hidden></p>
+  </section>
+
+  <nav class="pager">
+    <a class="prev" href="hannibal.html"><span class="lbl">← ひとつ前</span><span class="t">ハンニバルと象のアルプスこえ</span></a>
+    <a class="next" href="caesar.html"><span class="lbl">つぎの出来事 →</span><span class="t">カエサル、ルビコン川をわたる</span></a>
+  </nav>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".quiz button");
+      var ans = document.getElementById("ans");
+      var exp = "剣闘士の学校から逃げ出したのが、はじまりだよ。";
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.dataset.ok === "1";
+          btns.forEach(function (x) { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("correct"); });
+          if (!ok) b.classList.add("wrong");
+          ans.className = "ans " + (ok ? "ok" : "ng");
+          ans.textContent = (ok ? "せいかい！ " : "ざんねん！ ") + exp;
+          ans.hidden = false;
+        });
+      });
+    })();
+  </script>
+  <footer>出来事の年や数字には、いくつかの説があるものもあります。伝説のお話には「伝説」マークをつけています。</footer>
+</div>
+</body>
+</html>

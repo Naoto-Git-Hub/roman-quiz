@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>コロッセウムの完成｜よくわかる ローマのれきし</title>
+<meta name="description" content="5万人が入れる、巨大なスタジアムができたよ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="index.html">← 年表にもどる</a><a href="../">クイズであそぶ</a></nav>
+
+  <header class="mast">
+    <span class="yearchip">80年（いまから約1950年前）</span>
+    
+    <h1>コロッセウムの完成</h1>
+  </header>
+
+  <div class="scene" role="img" aria-label="コロッセウムの完成のイラスト" style="--sky1:#FFE08A;--sky2:#FFF6D2;--ground:#E8C89A"><span class="it" style="left:50%;top:50%;font-size:8em;--r:0deg;--d:0.0s">🏟️</span><span class="it" style="left:22%;top:74%;font-size:4em;--r:0deg;--d:0.4s">🦁</span><span class="it" style="left:80%;top:72%;font-size:3.6em;--r:20deg;--d:0.8s">🗡️</span><span class="it" style="left:18%;top:22%;font-size:3.2em;--r:0deg;--d:1.2s">🎉</span><span class="it" style="left:82%;top:20%;font-size:3.2em;--r:0deg;--d:1.6s">🎉</span></div>
+
+  <p class="catch">5万人が入れる、巨大なスタジアムができたよ。</p>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📚</span>どんなことがあったの？</h2>
+    <ol class="steps">
+      <li><span class="no" style="--cc:var(--c4)" aria-hidden="true">🏗️</span><div><h3>巨大スタジアム</h3><p>コロッセウムは、皇帝ウェスパシアヌスが建てはじめ、むすこのティトゥスが80年に完成させました。5万人ほどが入れる大きさです。</p></div></li>
+      <li><span class="no" style="--cc:var(--c5)" aria-hidden="true">🎉</span><div><h3>100日間のお祭り</h3><p>完成を記念して、100日間もお祭りがひらかれました。剣闘士の戦いや動物の見世物がおこなわれ、見物はタダでした。</p></div></li>
+      <li><span class="no" style="--cc:var(--c1)" aria-hidden="true">⚙️</span><div><h3>地下のしかけ</h3><p>ゆかの下には通路やエレベーターのしかけがあり、ライオンなどの動物を、とつぜん舞台に登場させることができました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c2)" aria-hidden="true">⛱️</span><div><h3>日よけの屋根</h3><p>暑い日には、船乗りたちが大きな布の屋根を広げて、お客さんを日ざしから守りました。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">💡</span>へぇ〜！ポイント</h2>
+    <ul class="wow"><li>入口には番号がついていて、チケットの番号で入る場所が決まっていたよ。いまのスタジアムと同じだね。</li><li>完成したころには、なかに水を入れて船の戦いを見せたとも伝えられているよ。</li></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">🔗</span>いまにつながる</h2>
+    <p class="today">いまのサッカー場や野球場の、ぐるっと囲む客席の形はコロッセウムとそっくり。毎年何百万人もの人が見にくる観光名所だよ。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📖</span>ことばメモ</h2>
+    <dl class="words"><dt>見世物</dt><dd>お客さんに見せて楽しませるもよおし。</dd></dl>
+  </section>
+  <section class="card quiz">
+    <h2><span class="em" aria-hidden="true">❓</span>ミニクイズ</h2>
+    <p class="q">コロッセウムには何人くらい入れた？</p>
+    <div class="opts"><button type="button" id="opt-0" data-ok="0">500人</button><button type="button" id="opt-1" data-ok="1">5万人</button><button type="button" id="opt-2" data-ok="0">500万人</button></div>
+    <p class="ans" id="ans" hidden></p>
+  </section>
+
+  <nav class="pager">
+    <a class="prev" href="pompeii.html"><span class="lbl">← ひとつ前</span><span class="t">ポンペイが火山にうまる</span></a>
+    <a class="next" href="trajan.html"><span class="lbl">つぎの出来事 →</span><span class="t">ローマがいちばん大きくなった</span></a>
+  </nav>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".quiz button");
+      var ans = document.getElementById("ans");
+      var exp = "5万人ほど。いまの大きなスタジアムと同じくらいだよ。";
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.dataset.ok === "1";
+          btns.forEach(function (x) { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("correct"); });
+          if (!ok) b.classList.add("wrong");
+          ans.className = "ans " + (ok ? "ok" : "ng");
+          ans.textContent = (ok ? "せいかい！ " : "ざんねん！ ") + exp;
+          ans.hidden = false;
+        });
+      });
+    })();
+  </script>
+  <footer>出来事の年や数字には、いくつかの説があるものもあります。伝説のお話には「伝説」マークをつけています。</footer>
+</div>
+</body>
+</html>

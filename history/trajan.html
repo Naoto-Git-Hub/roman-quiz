@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ローマがいちばん大きくなった｜よくわかる ローマのれきし</title>
+<meta name="description" content="トラヤヌス帝のとき、ローマの国は地図でいちばん大きくなったよ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="index.html">← 年表にもどる</a><a href="../">クイズであそぶ</a></nav>
+
+  <header class="mast">
+    <span class="yearchip">117年（いまから約1910年前）</span>
+    
+    <h1>ローマがいちばん大きくなった</h1>
+  </header>
+
+  <div class="scene" role="img" aria-label="ローマがいちばん大きくなったのイラスト" style="--sky1:#9FDBFF;--sky2:#E2F5FF;--ground:#9BE08A"><span class="it" style="left:50%;top:48%;font-size:7em;--r:-4deg;--d:0.0s">🗺️</span><span class="it" style="left:18%;top:24%;font-size:3.4em;--r:0deg;--d:0.4s">🌍</span><span class="it" style="left:82%;top:26%;font-size:3.4em;--r:0deg;--d:0.8s">🏛️</span><span class="it" style="left:22%;top:74%;font-size:3.4em;--r:0deg;--d:1.2s">⚔️</span><span class="it" style="left:80%;top:72%;font-size:3.4em;--r:10deg;--d:1.6s">🚩</span></div>
+
+  <p class="catch">トラヤヌス帝のとき、ローマの国は地図でいちばん大きくなったよ。</p>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📚</span>どんなことがあったの？</h2>
+    <ol class="steps">
+      <li><span class="no" style="--cc:var(--c5)" aria-hidden="true">🧭</span><div><h3>イタリアの外から来た皇帝</h3><p>トラヤヌスは、いまのスペインのあたりで生まれました。イタリアの外の出身で、はじめて皇帝になった人です。</p></div></li>
+      <li><span class="no" style="--cc:var(--c1)" aria-hidden="true">⚔️</span><div><h3>国を広げる</h3><p>ダキア（いまのルーマニア）やメソポタミア（いまのイラクのあたり）まで軍を進め、117年ごろ、ローマの国はいちばん大きくなりました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c2)" aria-hidden="true">🌊</span><div><h3>どれくらい大きい？</h3><p>西はイギリスから、東はペルシア湾まで。地中海のまわりはぐるっとローマの国になり、ローマ人は地中海を「われらの海」とよびました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c3)" aria-hidden="true">😊</span><div><h3>「いちばんよい皇帝」</h3><p>トラヤヌスは、まずしい家の子どもたちを助けるしくみなどをつくり、人々から「最良の（いちばんよい）皇帝」とよばれました。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">💡</span>へぇ〜！ポイント</h2>
+    <ul class="wow"><li>ローマには、ダキアとの戦いをまんがのようにぐるぐる彫った「トラヤヌスの記念柱」（高さ約30メートル）が、いまも立っているよ。</li><li>のちの皇帝は、皇帝になるとき「アウグストゥスより幸運で、トラヤヌスよりよい皇帝であれ」といのられたんだって。</li></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">🔗</span>いまにつながる</h2>
+    <p class="today">ローマの国だった場所には、いまも道路や橋、水道の遺跡がたくさん残っていて、使われている橋もあるよ。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📖</span>ことばメモ</h2>
+    <dl class="words"><dt>領土</dt><dd>その国のものになっている土地。</dd></dl>
+  </section>
+  <section class="card quiz">
+    <h2><span class="em" aria-hidden="true">❓</span>ミニクイズ</h2>
+    <p class="q">ローマ人は地中海をなんとよんだ？</p>
+    <div class="opts"><button type="button" id="opt-0" data-ok="1">われらの海</button><button type="button" id="opt-1" data-ok="0">ふしぎの海</button><button type="button" id="opt-2" data-ok="0">あまい海</button></div>
+    <p class="ans" id="ans" hidden></p>
+  </section>
+
+  <nav class="pager">
+    <a class="prev" href="colosseum.html"><span class="lbl">← ひとつ前</span><span class="t">コロッセウムの完成</span></a>
+    <a class="next" href="constantine.html"><span class="lbl">つぎの出来事 →</span><span class="t">コンスタンティヌスと新しい都</span></a>
+  </nav>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".quiz button");
+      var ans = document.getElementById("ans");
+      var exp = "まわりがぜんぶローマの国だったから「われらの海」だよ。";
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.dataset.ok === "1";
+          btns.forEach(function (x) { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("correct"); });
+          if (!ok) b.classList.add("wrong");
+          ans.className = "ans " + (ok ? "ok" : "ng");
+          ans.textContent = (ok ? "せいかい！ " : "ざんねん！ ") + exp;
+          ans.hidden = false;
+        });
+      });
+    })();
+  </script>
+  <footer>出来事の年や数字には、いくつかの説があるものもあります。伝説のお話には「伝説」マークをつけています。</footer>
+</div>
+</body>
+</html>

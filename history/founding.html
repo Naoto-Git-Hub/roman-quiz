@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ローマのはじまり｜よくわかる ローマのれきし</title>
+<meta name="description" content="オオカミに育てられたふたごが、町をつくった…という伝説があるよ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="index.html">← 年表にもどる</a><a href="../">クイズであそぶ</a></nav>
+
+  <header class="mast">
+    <span class="yearchip">紀元前753年（いまから約2780年前）</span>
+    <span class="legend">伝説のお話</span>
+    <h1>ローマのはじまり</h1>
+  </header>
+
+  <div class="scene" role="img" aria-label="ローマのはじまりのイラスト" style="--sky1:#FFD6A8;--sky2:#FFF1D6;--ground:#8FD7A0"><span class="it" style="left:12%;top:20%;font-size:3em;--r:0deg;--d:0.0s">☀️</span><span class="it" style="left:84%;top:34%;font-size:3.6em;--r:0deg;--d:0.4s">🏛️</span><span class="it" style="left:34%;top:58%;font-size:6em;--r:-6deg;--d:0.8s">🐺</span><span class="it" style="left:60%;top:66%;font-size:3.6em;--r:12deg;--d:1.2s">👶</span><span class="it" style="left:74%;top:68%;font-size:3.6em;--r:-10deg;--d:1.6s">👶</span><span class="it" style="left:50%;top:90%;font-size:3em;--r:0deg;--d:2.0s">🌊</span></div>
+
+  <p class="catch">オオカミに育てられたふたごが、町をつくった…という伝説があるよ。</p>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">📚</span>どんなことがあったの？</h2>
+    <ol class="steps">
+      <li><span class="no" style="--cc:var(--c1)" aria-hidden="true">🧺</span><div><h3>川に流されたふたご</h3><p>ロムルスとレムスというふたごの赤ちゃんが、王さまにきらわれて、かごに入れられ、テヴェレ川に流されてしまいました。</p></div></li>
+      <li><span class="no" style="--cc:var(--c2)" aria-hidden="true">🐺</span><div><h3>オオカミがお母さんに</h3><p>岸に流れついたふたりを見つけたのは、1ぴきのメスのオオカミ。オオカミはふたりにお乳をあげて育てました。そのあと羊かいのおじさんに拾われて、大きくなります。</p></div></li>
+      <li><span class="no" style="--cc:var(--c3)" aria-hidden="true">💢</span><div><h3>町づくりでけんか</h3><p>大人になったふたりは、自分たちの町をつくることにしました。でも「どこにつくるか」でけんかになり、ロムルスがレムスをたおしてしまいます。</p></div></li>
+      <li><span class="no" style="--cc:var(--c4)" aria-hidden="true">🏛️</span><div><h3>ローマのたんじょう</h3><p>ロムルスは丘の上に町をつくり、自分の名前から「ローマ」と名づけました。紀元前753年4月21日のことだ、と言いつたえられています。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">💡</span>へぇ〜！ポイント</h2>
+    <ul class="wow"><li>4月21日は、いまでも「ローマのたんじょう日」としてお祝いされているよ。</li><li>これはお話（伝説）。本当は、丘の上の小さな村がいくつも集まって、だんだん町になったと考えられているよ。</li></ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="em" aria-hidden="true">🔗</span>いまにつながる</h2>
+    <p class="today">ローマの町には、オオカミとふたごの像があちこちにあるよ。サッカーチーム「ASローマ」のマークもオオカミとふたご！</p>
+  </section>
+
+  <section class="card quiz">
+    <h2><span class="em" aria-hidden="true">❓</span>ミニクイズ</h2>
+    <p class="q">ふたごを育てたといわれる動物は？</p>
+    <div class="opts"><button type="button" id="opt-0" data-ok="1">オオカミ</button><button type="button" id="opt-1" data-ok="0">クマ</button><button type="button" id="opt-2" data-ok="0">ワシ</button></div>
+    <p class="ans" id="ans" hidden></p>
+  </section>
+
+  <nav class="pager">
+    
+    <a class="next" href="republic.html"><span class="lbl">つぎの出来事 →</span><span class="t">王さまをやめた日</span></a>
+  </nav>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".quiz button");
+      var ans = document.getElementById("ans");
+      var exp = "メスのオオカミがお乳をあげて育てた、と伝えられているよ。";
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.dataset.ok === "1";
+          btns.forEach(function (x) { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("correct"); });
+          if (!ok) b.classList.add("wrong");
+          ans.className = "ans " + (ok ? "ok" : "ng");
+          ans.textContent = (ok ? "せいかい！ " : "ざんねん！ ") + exp;
+          ans.hidden = false;
+        });
+      });
+    })();
+  </script>
+  <footer>出来事の年や数字には、いくつかの説があるものもあります。伝説のお話には「伝説」マークをつけています。</footer>
+</div>
+</body>
+</html>
