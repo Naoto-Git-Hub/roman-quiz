@@ -303,7 +303,8 @@ function spawn(p) {
 }
 
 // はねる雪玉の中心の高さ
-const bounceY = (o) => GROUND - 29 - Math.abs(Math.sin(o.ph)) * 150;
+const BOUNCE_H = 80;
+const bounceY = (o) => GROUND - 29 - Math.abs(Math.sin(o.ph)) * BOUNCE_H;
 
 function hitbox(o) {
   switch (o.kind) {
@@ -364,7 +365,7 @@ function update(dt) {
   const me = [PX - 34, s.py - 62, 68, 56];
   for (const o of s.objs) {
     if (o.kind === "snowball") { o.x -= speed * 1.45 * dt; o.rot -= 8 * dt; }
-    else if (o.kind === "bounce") { o.x -= speed * 1.2 * dt; o.rot -= 6 * dt; o.ph += 4.2 * dt; }
+    else if (o.kind === "bounce") { o.x -= speed * 1.15 * dt; o.rot -= 6 * dt; o.ph += 5 * dt; }
     else if (o.kind === "gaulrun") { o.x -= speed * s.d.chase * dt; o.ph += 14 * dt; }
     else { o.x -= speed * dt; o.ph += 3 * dt; }
     if (o.kind === "fall" && !o.landed) {
@@ -500,7 +501,7 @@ function draw() {
       ctx.fillText("ダッシュ！", o.x, GROUND - 94 - hop);
     } else if (o.kind === "bounce") {
       const cy = bounceY(o);
-      const hgt = (GROUND - 29 - cy) / 150;
+      const hgt = (GROUND - 29 - cy) / BOUNCE_H;
       ctx.fillStyle = "rgba(43,37,69," + (0.25 - hgt * 0.15) + ")";
       ctx.beginPath(); ctx.ellipse(o.x, GROUND + 4, 24 - hgt * 10, 6, 0, 0, Math.PI * 2); ctx.fill();
       ctx.save(); ctx.translate(o.x, cy); ctx.rotate(o.rot);
