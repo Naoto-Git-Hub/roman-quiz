@@ -61,7 +61,21 @@ header.mast { display: flex; flex-direction: column; align-items: center; text-a
 .items { display: flex; flex-wrap: wrap; gap: 8px; }
 .items span { background: var(--soft); border-radius: 999px; padding: 2px 12px; font-size: 14px; font-weight: 700; }
 .items span i { font-style: normal; font-family: var(--emoji); margin-right: 4px; }
-.best { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.diff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 560px) { .diff { grid-template-columns: 1fr; } }
+.dbtn {
+  font: inherit; color: var(--ink); cursor: pointer; text-align: center;
+  background: var(--surface); border: 3px solid var(--line); border-radius: 18px; box-shadow: 4px 4px 0 var(--line);
+  padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: transform .1s, box-shadow .1s;
+}
+.dbtn b { font-size: 20px; font-weight: 800; background: var(--cc); border: 2px solid var(--line); border-radius: 999px; padding: 0 16px; }
+.dbtn small { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.dbtn em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--ink); min-height: 1.5em; }
+.dbtn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.dbtn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.dbtn:focus-visible { outline: 3px solid var(--c4); outline-offset: 3px; }
+.diffchip { align-self: center; font-weight: 800; font-size: 13px; background: var(--soft); border: 2px solid var(--line); border-radius: 999px; padding: 0 12px; }
 
 .btn {
   font: inherit; font-weight: 800; font-size: 18px; cursor: pointer; align-self: center;
@@ -141,14 +155,21 @@ footer { text-align: center; color: var(--muted); font-size: 12px; }
       <li>象が1頭でも残ってイタリアに着けばクリア！</li>
     </ul>
     <div class="items">
-      <span><i>🪨</i>岩：ジャンプでよけろ</span>
+      <span><i>🧔</i>ガリア人：立ちはだかる</span>
+      <span><i>💨</i>走るガリア人：速い！</span>
       <span><i>⚪</i>雪玉：転がってくる</span>
+      <span><i>🫧</i>はねる雪玉：タイミングを見て</span>
       <span><i>❗</i>上から岩が落ちてくる</span>
+      <span><i>🪨</i>岩</span>
       <span><i>🌾</i>食料</span>
       <span><i>🔥</i>たき火：あたたまる</span>
     </div>
-    <p class="best" id="best" hidden></p>
-    <button class="btn" type="button" id="btn-start">出発する！</button>
+    <span class="tag">難易度をえらんで出発！</span>
+    <div class="diff">
+      <button type="button" class="dbtn" data-d="easy" style="--cc:var(--c3)"><b>やさしい</b><small>ゆっくり進む。ぶつかっても1〜2頭</small><em id="best-easy"></em></button>
+      <button type="button" class="dbtn" data-d="normal" style="--cc:var(--c2)"><b>ふつう</b><small>ぶつかると2〜4頭はぐれる</small><em id="best-normal"></em></button>
+      <button type="button" class="dbtn" data-d="hard" style="--cc:var(--c1)"><b>むずかしい</b><small>速い・多い・寒い。ぶつかると4〜7頭！</small><em id="best-hard"></em></button>
+    </div>
   </section>
 
   <!-- プレイ -->
@@ -176,11 +197,12 @@ footer { text-align: center; color: var(--muted); font-size: 12px; }
     <div class="big" id="end-icon"></div>
     <h2 id="end-title"></h2>
     <span class="badge" id="end-badge"></span>
+    <span class="diffchip" id="end-diff"></span>
     <p class="score" id="end-score"></p>
     <p class="fact"><b>ほんとうの歴史では</b>ハンニバルは約15日でアルプスをこえたけれど、兵士の多くを失った。37頭の象もこのあとの冬の寒さと戦いでほとんどが死に、最後に残った1頭にハンニバル自身が乗って進んだと伝えられているよ。</p>
     <div class="row">
       <button class="btn" type="button" id="btn-retry">もう一回！</button>
-      <a class="btn sub" href="../history/hannibal.html" style="text-decoration:none">ハンニバルのお話を読む</a>
+      <button class="btn sub" type="button" id="btn-change">難易度をかえる</button>
     </div>
   </section>
 
@@ -196,17 +218,25 @@ const EMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-seri
 
 // 旅のステージ（progress 0〜1）
 const PHASES = [
-  { at: 0, name: "ローヌ川をわたる", cap: "大きな川は、いかだに土をしいて地面のように見せ、象をこわがらせずに渡らせたよ。",
-    sky: ["#8FD3FF", "#E2F5FF"], ground: "#7FCB6A", line: "#5EA84C", cold: 1, spawn: [1.25, 1.9], kinds: { rock: 1, food: .5, fire: .2 } },
-  { at: .15, name: "山の民の待ちぶせ", cap: "がけの上から、山に住む人たちが岩を落としてきた！「❗」のマークに注意！",
-    sky: ["#9CC8F0", "#E6F0FA"], ground: "#8FB86E", line: "#6E9650", cold: 1.2, spawn: [1.0, 1.6], kinds: { rock: .6, fall: 1.2, food: .45, fire: .3 } },
-  { at: .4, name: "雪の峠", cap: "秋なのに、峠はもう雪。寒さで体がどんどん冷えるよ。たき火であたたまろう！",
-    sky: ["#B4C2DA", "#EEF3FA"], ground: "#F4F8FF", line: "#C9D6EA", cold: 2.4, snow: true, spawn: [0.95, 1.5], kinds: { snowball: 1.2, rock: .4, food: .45, fire: .7 } },
+  { at: 0, name: "ローヌ川をわたる", cap: "川の向こうでは、ガリア人の部族が待ちかまえていた！走ってくるガリア人はスピードが速いぞ。",
+    sky: ["#8FD3FF", "#E2F5FF"], ground: "#7FCB6A", line: "#5EA84C", cold: 1, spawn: [1.25, 1.9], kinds: { gaul: 1, gaulrun: .55, food: .5, fire: .2 } },
+  { at: .15, name: "山の民の待ちぶせ", cap: "山に住むガリア人の部族が、道をふさぎ、がけの上から岩を落としてきた！「❗」のマークに注意！",
+    sky: ["#9CC8F0", "#E6F0FA"], ground: "#8FB86E", line: "#6E9650", cold: 1.2, spawn: [1.0, 1.6], kinds: { gaul: .5, gaulrun: .6, fall: 1.1, food: .45, fire: .3 } },
+  { at: .4, name: "雪の峠", cap: "秋なのに、峠はもう雪。転がる雪玉に、はねる雪玉も！たき火であたたまろう。",
+    sky: ["#B4C2DA", "#EEF3FA"], ground: "#F4F8FF", line: "#C9D6EA", cold: 2.4, snow: true, spawn: [0.95, 1.5], kinds: { snowball: 1, bounce: .8, rock: .3, food: .45, fire: .7 } },
   { at: .75, name: "がけくずれの下り道", cap: "道をふさぐ大岩は、火で熱してから酢をかけて、くだいて進んだと伝わるよ。",
-    sky: ["#A8D4F5", "#E8F5FF"], ground: "#B8A88E", line: "#958467", cold: 1.4, spawn: [0.9, 1.45], kinds: { rock: 1.2, fall: .6, food: .45, fire: .35 } },
+    sky: ["#A8D4F5", "#E8F5FF"], ground: "#B8A88E", line: "#958467", cold: 1.4, spawn: [0.9, 1.45], kinds: { rock: 1.1, fall: .6, bounce: .3, food: .45, fire: .35 } },
   { at: .92, name: "イタリアが見えた！", cap: "ハンニバルは山の上から広がるイタリアの平野を指さして、兵士たちをはげましたよ。",
     sky: ["#FFD39A", "#FFF3DA"], ground: "#8ED37A", line: "#6BB35A", cold: .6, spawn: [1.4, 2.0], kinds: { food: .7 } },
 ];
+
+// 難易度: speed=スクロール速度, spawn=出現間隔の倍率, dmg=ぶつかった時に減る頭数, drain=ゲージの減る速さ, inv=無敵時間, items=アイテムの出やすさ, chase=走るガリア人の速さ
+const DIFFS = {
+  easy:   { name: "やさしい",   speed: .85, spawn: 1.3, dmg: [1, 2], drain: .6,  inv: 2.0, items: 1.4, chase: 1.35 },
+  normal: { name: "ふつう",     speed: 1,   spawn: 1,   dmg: [2, 4], drain: 1,   inv: 1.5, items: 1,   chase: 1.55 },
+  hard:   { name: "むずかしい", speed: 1.22, spawn: .68, dmg: [4, 7], drain: 1.55, inv: 0.9, items: .6, chase: 1.8 },
+};
+const HAZARDS = ["rock", "snowball", "fall", "gaul", "gaulrun", "bounce"];
 
 const $ = (id) => document.getElementById(id);
 const cv = $("cv");
@@ -227,8 +257,9 @@ for (let x = 0; x < 1200; x += rand(180, 260)) NEAR.push([x, rand(250, 330)]);
 
 let s = null, raf = 0, last = 0;
 
-function newGame() {
+function newGame(diff) {
   s = {
+    diff: diff || "normal", d: DIFFS[diff || "normal"],
     t: 0, elephants: START_ELEPHANTS, food: 100, warm: 100, starve: 0,
     py: GROUND, vy: 0, onGround: true, holding: false,
     objs: [], pops: [], flakes: [], inv: 0, shake: 0, nextSpawn: 1.6, phase: -1, scroll: 0, over: false,
@@ -255,22 +286,30 @@ function toast(p) {
 }
 
 function pickKind(kinds) {
-  let sum = 0; for (const k in kinds) sum += kinds[k];
+  const w = {};
+  let sum = 0;
+  for (const k in kinds) { w[k] = kinds[k] * (k === "food" || k === "fire" ? s.d.items : 1); sum += w[k]; }
   let r = Math.random() * sum;
-  for (const k in kinds) { r -= kinds[k]; if (r <= 0) return k; }
+  for (const k in w) { r -= w[k]; if (r <= 0) return k; }
   return "rock";
 }
 
 function spawn(p) {
   const kind = pickKind(p.kinds);
-  const o = { kind, x: W + 60, y: GROUND, vy: 0, rot: 0 };
+  const o = { kind, x: W + 60, y: GROUND, vy: 0, rot: 0, ph: rand(0, Math.PI) };
   if (kind === "food") o.y = Math.random() < .55 ? GROUND - 170 : GROUND - 50;
   if (kind === "fall") { o.x = W * rand(.72, 1.05); o.y = -60; o.landed = false; }
   s.objs.push(o);
 }
 
+// はねる雪玉の中心の高さ
+const bounceY = (o) => GROUND - 29 - Math.abs(Math.sin(o.ph)) * 150;
+
 function hitbox(o) {
   switch (o.kind) {
+    case "gaul": return [o.x - 24, GROUND - 76, 48, 76];
+    case "gaulrun": return [o.x - 24, GROUND - 76, 48, 76];
+    case "bounce": { const cy = bounceY(o); return [o.x - 26, cy - 26, 52, 52]; }
     case "rock": return [o.x - 26, GROUND - 46, 52, 46];
     case "snowball": return [o.x - 28, GROUND - 58, 56, 56];
     case "fall": return [o.x - 26, o.y - 48, 52, 48];
@@ -292,12 +331,12 @@ function update(dt) {
   let pi = 0; for (let i = 0; i < PHASES.length; i++) if (prog >= PHASES[i].at) pi = i;
   if (pi !== s.phase) { s.phase = pi; toast(PHASES[pi]); }
   const p = PHASES[pi];
-  const speed = 300 + prog * 90;
+  const speed = (300 + prog * 90) * s.d.speed;
   s.scroll += speed * dt;
 
   // 食料・あたたかさ
-  s.food = Math.max(0, s.food - 2.1 * dt);
-  s.warm = Math.max(0, s.warm - 1.5 * p.cold * dt);
+  s.food = Math.max(0, s.food - 2.1 * s.d.drain * dt);
+  s.warm = Math.max(0, s.warm - 1.5 * p.cold * s.d.drain * dt);
   if (s.food <= 0 || s.warm <= 0) {
     s.starve += dt;
     if (s.starve >= 1.4) { s.starve = 0; lose(1, s.food <= 0 ? "おなかペコペコ -1頭" : "さむい… -1頭"); }
@@ -314,13 +353,15 @@ function update(dt) {
 
   // 出現
   s.nextSpawn -= dt;
-  if (s.nextSpawn <= 0 && prog < .985) { spawn(p); s.nextSpawn = rand(p.spawn[0], p.spawn[1]); }
+  if (s.nextSpawn <= 0 && prog < .985) { spawn(p); s.nextSpawn = rand(p.spawn[0], p.spawn[1]) * s.d.spawn; }
 
   // 動き・当たり判定
   const me = [PX - 34, s.py - 62, 68, 56];
   for (const o of s.objs) {
     if (o.kind === "snowball") { o.x -= speed * 1.45 * dt; o.rot -= 8 * dt; }
-    else o.x -= speed * dt;
+    else if (o.kind === "bounce") { o.x -= speed * 1.2 * dt; o.rot -= 6 * dt; o.ph += 4.2 * dt; }
+    else if (o.kind === "gaulrun") { o.x -= speed * s.d.chase * dt; o.ph += 14 * dt; }
+    else { o.x -= speed * dt; o.ph += 3 * dt; }
     if (o.kind === "fall" && !o.landed) {
       o.vy += 820 * dt; o.y += o.vy * dt;
       if (o.y >= GROUND) { o.y = GROUND; o.landed = true; o.kind = "rock"; }
@@ -331,8 +372,9 @@ function update(dt) {
     else if (o.kind === "fire") { o.dead = true; s.warm = Math.min(100, s.warm + 45); s.pops.push({ x: o.x, y: GROUND - 70, text: "ぽかぽか +45", color: "#E0503A", life: 1 }); }
     else if (s.inv <= 0) {
       o.dead = true;
-      lose(Math.floor(rand(2, 5)));
-      s.inv = 1.5; s.shake = .3;
+      const n = Math.floor(rand(s.d.dmg[0], s.d.dmg[1] + 1));
+      lose(n, o.kind === "gaul" || o.kind === "gaulrun" ? "ガリア人だ！ -" + n + "頭" : null);
+      s.inv = s.d.inv; s.shake = .3;
     }
   }
   s.objs = s.objs.filter((o) => !o.dead && o.x > -80);
@@ -435,7 +477,33 @@ function draw() {
 
   // もの
   for (const o of s.objs) {
-    if (o.kind === "rock") emoji("🪨", o.x, GROUND + 6, 58);
+    if (o.kind === "gaul") {
+      // 立ちはだかるガリア人（盾をかまえて、ゆらゆら）
+      const sway = Math.sin(o.ph) * .08;
+      emoji("🧔", o.x, GROUND - 34, 46, false, sway);
+      emoji("🛡️", o.x - 4, GROUND + 6, 50);
+    } else if (o.kind === "gaulrun") {
+      // 走ってくるガリア人（オノをふり上げて、ぴょこぴょこ）
+      const hop = Math.abs(Math.sin(o.ph)) * 8;
+      emoji("💨", o.x + 46, GROUND + 2 - hop, 34, true);
+      emoji("🧔", o.x, GROUND - 34 - hop, 46, false, -.15);
+      emoji("🪓", o.x - 22, GROUND - 40 - hop, 38, false, Math.sin(o.ph) * .5 - .3);
+      emoji("👟", o.x + 2, GROUND + 4 - hop * .3, 30, true);
+      ctx.fillStyle = "#E8455F";
+      ctx.font = "800 20px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "center";
+      ctx.fillText("ダッシュ！", o.x, GROUND - 94 - hop);
+    } else if (o.kind === "bounce") {
+      const cy = bounceY(o);
+      const hgt = (GROUND - 29 - cy) / 150;
+      ctx.fillStyle = "rgba(43,37,69," + (0.25 - hgt * 0.15) + ")";
+      ctx.beginPath(); ctx.ellipse(o.x, GROUND + 4, 24 - hgt * 10, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(o.x, cy); ctx.rotate(o.rot);
+      ctx.fillStyle = "#EAF4FF"; ctx.strokeStyle = "#2B2545"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#9FC4F0"; ctx.beginPath(); ctx.arc(-8, -6, 6, 0, Math.PI * 2); ctx.arc(9, 7, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (o.kind === "rock") emoji("🪨", o.x, GROUND + 6, 58);
     else if (o.kind === "snowball") {
       ctx.save(); ctx.translate(o.x, GROUND - 29); ctx.rotate(o.rot);
       ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#2B2545"; ctx.lineWidth = 4;
@@ -488,8 +556,8 @@ function loop(now) {
   if (s && !s.over) raf = requestAnimationFrame(loop);
 }
 
-function startGame() {
-  newGame();
+function startGame(diff) {
+  newGame(diff);
   show("play");
   renderHud(0);
   cancelAnimationFrame(raf);
@@ -510,7 +578,8 @@ function finish(win) {
     $("end-title").textContent = title;
     $("end-badge").textContent = badge;
     $("end-score").textContent = "イタリアに着いた象：" + n + "頭 / " + START_ELEPHANTS + "頭";
-    try { const b = parseInt(localStorage.getItem(BEST_KEY), 10); if (isNaN(b) || n > b) localStorage.setItem(BEST_KEY, String(n)); } catch (e) {}
+    const b = loadBest(s.diff);
+    if (b === null || n > b) saveBest(s.diff, n);
   } else {
     const km = Math.round(Math.min(1, s.t / DURATION) * 100);
     $("end-icon").textContent = "🥶";
@@ -518,16 +587,23 @@ function finish(win) {
     $("end-badge").textContent = "旅の " + km + "% まで進んだ";
     $("end-score").textContent = "あとすこし！アイテムをうまく取ろう";
   }
+  $("end-diff").textContent = "難易度：" + s.d.name;
   show("end");
   renderBest();
   $("btn-retry").focus({ preventScroll: true });
 }
 
+function loadBest(d) {
+  try { const v = parseInt(localStorage.getItem(BEST_KEY + "-" + d), 10); return isNaN(v) ? null : v; } catch (e) { return null; }
+}
+function saveBest(d, v) {
+  try { localStorage.setItem(BEST_KEY + "-" + d, String(v)); } catch (e) {}
+}
 function renderBest() {
-  let b = null;
-  try { b = parseInt(localStorage.getItem(BEST_KEY), 10); } catch (e) {}
-  $("best").hidden = b === null || isNaN(b);
-  if (!$("best").hidden) $("best").textContent = "これまでの最高記録：象 " + b + "頭でイタリアに到着";
+  for (const d in DIFFS) {
+    const b = loadBest(d);
+    $("best-" + d).textContent = b === null ? "" : "🏆 最高 " + b + "頭";
+  }
 }
 
 // 操作
@@ -549,8 +625,9 @@ document.addEventListener("visibilitychange", () => {
   else { last = performance.now(); raf = requestAnimationFrame(loop); }
 });
 
-$("btn-start").addEventListener("click", startGame);
-$("btn-retry").addEventListener("click", startGame);
+document.querySelectorAll(".dbtn").forEach((b) => b.addEventListener("click", () => startGame(b.dataset.d)));
+$("btn-retry").addEventListener("click", () => startGame(s ? s.diff : "normal"));
+$("btn-change").addEventListener("click", () => { show("start"); window.scrollTo({ top: 0 }); });
 renderBest();
 </script>
 </body>
