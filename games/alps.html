@@ -220,14 +220,14 @@ const EMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-seri
 
 // 旅のステージ（progress 0〜1）
 const PHASES = [
-  { at: 0, name: "ローヌ川をわたる", cap: "川の向こうでは、ガリア人の部族が待ちかまえていた！走ってくるガリア人はスピードが速いぞ。",
-    sky: ["#8FD3FF", "#E2F5FF"], ground: "#7FCB6A", line: "#5EA84C", cold: 1, spawn: [1.25, 1.9], kinds: { gaul: 1, gaulrun: .55, food: .5, fire: .2 } },
+  { at: 0, name: "ローヌ川をわたる", cap: "川の向こうでは、ガリア人の部族が待ちかまえていた！走ってくるガリア人は速いぞ。⚠️の落とし穴にも注意！",
+    sky: ["#8FD3FF", "#E2F5FF"], ground: "#7FCB6A", line: "#5EA84C", cold: 1, spawn: [1.25, 1.9], kinds: { gaul: 1, gaulrun: .55, pit: .45, food: .5, fire: .2 } },
   { at: .15, name: "山の民の待ちぶせ", cap: "山に住むガリア人の部族が、道をふさぎ、がけの上から岩を落としてきた！「❗」のマークに注意！",
-    sky: ["#9CC8F0", "#E6F0FA"], ground: "#8FB86E", line: "#6E9650", cold: 1.2, spawn: [1.0, 1.6], kinds: { gaul: .5, gaulrun: .6, fall: 1.1, pit: .35, food: .45, fire: .3 } },
+    sky: ["#9CC8F0", "#E6F0FA"], ground: "#8FB86E", line: "#6E9650", cold: 1.2, spawn: [1.0, 1.6], kinds: { gaul: .5, gaulrun: .6, fall: 1.1, pit: .7, food: .45, fire: .3 } },
   { at: .4, name: "雪の峠の山道", cap: "がけぞいの細い山道は雪でつるつる。道がとぎれた所に落ちたらおしまい！雪玉にも注意。",
-    sky: ["#B4C2DA", "#EEF3FA"], ground: "#F4F8FF", line: "#C9D6EA", cold: 2.4, snow: true, path: true, spawn: [0.95, 1.5], kinds: { snowball: 1, bounce: .8, pit: .55, food: .45, fire: .7 } },
+    sky: ["#B4C2DA", "#EEF3FA"], ground: "#F4F8FF", line: "#C9D6EA", cold: 2.4, snow: true, path: true, spawn: [0.95, 1.5], kinds: { snowball: 1, bounce: .8, pit: .9, food: .45, fire: .7 } },
   { at: .75, name: "がけくずれの下り道", cap: "道をふさぐ大岩は、火で熱してから酢をかけて、くだいて進んだと伝わるよ。",
-    sky: ["#A8D4F5", "#E8F5FF"], ground: "#B8A88E", line: "#958467", cold: 1.4, spawn: [0.9, 1.45], kinds: { rock: 1.1, fall: .6, bounce: .3, pit: .45, food: .45, fire: .35 } },
+    sky: ["#A8D4F5", "#E8F5FF"], ground: "#B8A88E", line: "#958467", cold: 1.4, spawn: [0.9, 1.45], kinds: { rock: 1.1, fall: .6, bounce: .3, pit: .7, food: .45, fire: .35 } },
   { at: .92, name: "イタリアが見えた！", cap: "ハンニバルは山の上から広がるイタリアの平野を指さして、兵士たちをはげましたよ。",
     sky: ["#FFD39A", "#FFF3DA"], ground: "#8ED37A", line: "#6BB35A", cold: .6, spawn: [1.4, 2.0], kinds: { food: .7 } },
 ];
@@ -262,7 +262,7 @@ let s = null, raf = 0, last = 0;
 function newGame(diff) {
   s = {
     diff: diff || "normal", d: DIFFS[diff || "normal"],
-    t: 0, elephants: START_ELEPHANTS, food: 100, warm: 100, starve: 0,
+    t: 0, firstPit: false, elephants: START_ELEPHANTS, food: 100, warm: 100, starve: 0,
     py: GROUND, vy: 0, onGround: true, holding: false,
     objs: [], pops: [], flakes: [], inv: 0, shake: 0, nextSpawn: 1.6, phase: -1, scroll: 0, over: false,
   };
@@ -297,7 +297,9 @@ function pickKind(kinds) {
 }
 
 function spawn(p) {
-  const kind = pickKind(p.kinds);
+  // 出発から約6秒後に、かならず1つ目の落とし穴を出す
+  const kind = !s.firstPit && s.t > 6 ? "pit" : pickKind(p.kinds);
+  if (kind === "pit") s.firstPit = true;
   const o = { kind, x: W + 60, y: GROUND, vy: 0, rot: 0, ph: rand(0, Math.PI) };
   if (kind === "food") o.y = Math.random() < .55 ? GROUND - 170 : GROUND - 50;
   if (kind === "fall") { o.x = W * rand(.72, 1.05); o.y = -60; o.landed = false; }
