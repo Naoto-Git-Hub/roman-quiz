@@ -184,7 +184,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; }
     <div class="diff">
       <button type="button" class="dbtn" data-d="easy" style="--cc:var(--c3)" disabled><b>やさしい</b><small>敵のこうげきがおそくて弱い</small><em id="best-easy"></em></button>
       <button type="button" class="dbtn" data-d="normal" style="--cc:var(--c2)" disabled><b>ふつう</b><small>ちょうどいい手ごたえ</small><em id="best-normal"></em></button>
-      <button type="button" class="dbtn" data-d="hard" style="--cc:var(--c1)" disabled><b>むずかしい</b><small>敵が速くて強い。回復も少ない！</small><em id="best-hard"></em></button>
+      <button type="button" class="dbtn" data-d="hard" style="--cc:var(--c1)" disabled><b>むずかしい</b><small>敵が速くて強い。❗マークなし、回復も少ない！</small><em id="best-hard"></em></button>
     </div>
     <p class="loading" id="loading">3Dの準備中…</p>
   </section>
@@ -238,11 +238,11 @@ const DIFFS = {
   hard:   { name: "むずかしい", edmg: 1.35, ewind: .75, ehp: 1.2, regen: .85, heal: 25, eblock: .8 },
 };
 const ROUNDS = [
-  { type: "glad", name: "見習い剣闘士", icon: "🧑", tunic: 0x5BA8FF, crest: 0xFFC23D, hp: 60, dmg: 12, speed: 2.6, wind: .8, rec: .9, range: 2.1, cd: 1.4, combo: 1,
+  { type: "glad", name: "見習い剣闘士", icon: "🧑", tunic: 0x5BA8FF, crest: 0xFFC23D, hp: 60, dmg: 12, speed: 2.6, wind: .8, rec: .9, range: 2.8, blade: 1.5, cd: 1.4, combo: 1,
     fact: "剣闘士の多くは、どれいや戦争でつかまった人たち。養成所（ルドゥス）で、毎日きびしい訓練をうけていたよ。" },
   { type: "lion", name: "ライオン", icon: "🦁", hp: 70, dmg: 16, speed: 3.6, wind: .85, rec: 1.2, range: 1.9, cd: 1.7,
     fact: "動物とのたたかいは、朝のプログラム。アフリカからライオンやヒョウ、ゾウまで船で運ばれてきたんだ。" },
-  { type: "glad", name: "チャンピオン剣闘士", icon: "🏆", tunic: 0xE8455F, crest: 0xFFFFFF, hp: 95, dmg: 15, speed: 3.1, wind: .58, rec: .75, range: 2.2, cd: 1.05, combo: 2, armor: true,
+  { type: "glad", name: "チャンピオン剣闘士", icon: "🏆", tunic: 0xE8455F, crest: 0xFFFFFF, hp: 95, dmg: 15, speed: 3.1, wind: .58, rec: .75, range: 3.0, blade: 1.7, cd: 1.05, combo: 2, armor: true,
     fact: "人気の剣闘士は、今のスター選手のよう。ポンペイのかべには、剣闘士ケラドゥスを応援する落書きが残っているよ。" },
 ];
 const BEST_KEY = "gladiator-best";
@@ -371,7 +371,7 @@ function updateCrowd(t, hype) {
 }
 
 // ---------- キャラクター ----------
-function makeGladiator(tunic, crest, shieldColor) {
+function makeGladiator(tunic, crest, shieldColor, bladeLen = .95) {
   const g = new THREE.Group();
   const mats = [];
   const add = (m, parent = g) => { parent.add(m); mats.push(m.material); return m; };
@@ -392,7 +392,7 @@ function makeGladiator(tunic, crest, shieldColor) {
   const arm = add(box(.18, .6, .18, skin), rArm); arm.position.y = -.3;
   const sword = new THREE.Group(); sword.position.set(0, -.58, .05); rArm.add(sword);
   const hilt = add(box(.28, .06, .08, 0xFFC23D), sword);
-  const blade = add(box(.08, .06, .95, 0xE3EAF2), sword); blade.position.z = .5;
+  const blade = add(box(.08, .06, bladeLen, 0xE3EAF2), sword); blade.position.z = bladeLen / 2 + .03;
   hilt.position.z = .02;
   // 左腕＋盾
   const lArm = new THREE.Group(); lArm.position.set(-.47, 1.55, 0); g.add(lArm);
@@ -444,6 +444,8 @@ const pRing = footRing(0xFFC23D); scene.add(pRing);
 let enemyModel = null;
 const eRing = footRing(0xFF4D4D); scene.add(eRing);
 const alert = makeAlert(); scene.add(alert);
+// 「むずかしい」では❗マークを出さない（敵が赤く光るのと、剣をふりかぶる動きで見ぬく）
+function showAlert() { alert.visible = diffKey !== "hard"; }
 
 // ---------- ゲームの状態 ----------
 const P = { pos: new THREE.Vector3(), face: Math.PI, hp: 100, st: 100, atk: 0, atkHit: false, dodge: 0, dodgeDir: new THREE.Vector3(), guard: false, hurt: 0, inv: 0 };
@@ -451,7 +453,7 @@ let E = null, D = DIFFS.normal, diffKey = "normal", roundIdx = 0, hype = 30, mod
 
 function setEnemy(def) {
   if (enemyModel) scene.remove(enemyModel.g);
-  enemyModel = def.type === "lion" ? makeLion() : makeGladiator(def.tunic, def.crest, 0x2F6FB8);
+  enemyModel = def.type === "lion" ? makeLion() : makeGladiator(def.tunic, def.crest, 0x2F6FB8, def.blade);
   scene.add(enemyModel.g);
   E = { def, pos: new THREE.Vector3(0, 0, -5), face: 0, hp: def.hp * D.ehp, max: def.hp * D.ehp, state: "approach", t: 0, cd: 1.2, combo: 0, hitDone: false, dir: new THREE.Vector3(), circle: Math.random() < .5 ? 1 : -1, anim: 0, sImm: 0, recent: 0, recentT: 0 };
 }
@@ -635,7 +637,7 @@ function updateEnemy(dt) {
     E.recent = 0;
     if (def.type === "lion") { E.state = "lungeWind"; E.t = .4 * D.ewind; }
     else { E.state = "wind"; E.t = .38 * D.ewind; E.combo = 1; }
-    alert.visible = true; flash(enemyModel, true);
+    showAlert(); flash(enemyModel, true);
     pop(E.pos, "反撃！", "#B23A48");
   }
   switch (E.state) {
@@ -647,11 +649,11 @@ function updateEnemy(dt) {
         const side = new THREE.Vector3(-tmp.z, 0, tmp.x).multiplyScalar(E.circle);
         const want = dist > 5.5 ? 1 : dist < 3.5 ? -.6 : 0;
         E.pos.addScaledVector(tmp, want * def.speed * dt).addScaledVector(side, def.speed * .7 * dt);
-        if (E.cd <= 0 && dist < 8) { E.state = "lungeWind"; E.t = def.wind * D.ewind; alert.visible = true; flash(enemyModel, true); }
+        if (E.cd <= 0 && dist < 8) { E.state = "lungeWind"; E.t = def.wind * D.ewind; showAlert(); flash(enemyModel, true); }
         if (Math.random() < dt * .3) E.circle *= -1;
       } else {
-        if (dist > def.range * .9) { tmp.subVectors(P.pos, E.pos).setY(0).normalize(); E.pos.addScaledVector(tmp, def.speed * dt); }
-        if (E.cd <= 0 && dist < def.range + .6) { E.state = "wind"; E.t = def.wind * D.ewind; E.combo = def.combo; alert.visible = true; flash(enemyModel, true); }
+        if (dist > def.range * .8) { tmp.subVectors(P.pos, E.pos).setY(0).normalize(); E.pos.addScaledVector(tmp, def.speed * dt); }
+        if (E.cd <= 0 && dist < def.range + .6) { E.state = "wind"; E.t = def.wind * D.ewind; E.combo = def.combo; showAlert(); flash(enemyModel, true); }
       }
       break;
     }
@@ -662,14 +664,17 @@ function updateEnemy(dt) {
       break;
     case "strike":
       E.t -= dt;
+      // ふりおろしながら一歩ふみこむ（下がるだけではよけにくい）
+      E.face += angDiff(toP, E.face) * Math.min(1, dt * 4);
+      if (dist > 1.4) { tmp.set(Math.sin(E.face), 0, Math.cos(E.face)); E.pos.addScaledVector(tmp, 4 * dt); }
       if (!E.hitDone && E.t < .14) {
         E.hitDone = true;
-        if (dist < def.range + .45 && Math.abs(angDiff(E.face, toP)) < 1.2) hitPlayer(def.dmg);
+        if (dist < def.range + .4 && Math.abs(angDiff(E.face, toP)) < 1.3) hitPlayer(def.dmg);
         else if (P.dodge > 0 && dist < def.range + 1.2) { pop(P.pos, "かわした！", "#17A673"); addHype(10); }
       }
       if (E.t <= 0) {
         E.combo -= 1;
-        if (E.combo > 0) { E.state = "wind"; E.t = .42 * D.ewind; alert.visible = true; flash(enemyModel, true); }
+        if (E.combo > 0) { E.state = "wind"; E.t = .42 * D.ewind; showAlert(); flash(enemyModel, true); }
         else { E.state = "recover"; E.t = def.rec; E.cd = def.cd * rand(.8, 1.3); }
       }
       break;
@@ -684,7 +689,7 @@ function updateEnemy(dt) {
     case "lunge":
       E.t -= dt;
       E.pos.addScaledVector(E.dir, 14 * dt);
-      if (!E.hitDone && dist < 1.7) { E.hitDone = true; hitPlayer(def.dmg); }
+      if (!E.hitDone && dist < 2.1) { E.hitDone = true; hitPlayer(def.dmg); }
       if (E.t <= 0) {
         if (!E.hitDone && P.dodge > 0) {}
         E.state = "recover"; E.t = def.rec; E.cd = def.cd * rand(.8, 1.3);
