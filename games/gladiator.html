@@ -170,7 +170,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; }
   <section class="card" id="screen-start">
     <span class="tag">あそびかた</span>
     <div class="howto">
-      <div><b><i>⚔️</i>こうげき</b><small>剣をふる。敵が「❗」を出しているときに当てると「カウンター」で大ダメージ！</small></div>
+      <div><b><i>⚔️</i>こうげき</b><small>敵が「❗」を出しているときや、こうげきした後のすきを狙おう。やみくもにふると、ふせがれて反撃されるぞ！</small></div>
       <div><b><i>🛡️</i>ガード</b><small>おしている間、盾で守る。ダメージが大きくへるけど、スタミナを使う。</small></div>
       <div><b><i>💨</i>かいひ</b><small>すばやく横っとび。こうげきの瞬間にかわすと観客が大もりあがり！</small></div>
     </div>
@@ -233,9 +233,9 @@ const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const DIFFS = {
-  easy:   { name: "やさしい",   edmg: .55, ewind: 1.35, ehp: .8,  regen: 1.3, heal: 60 },
-  normal: { name: "ふつう",     edmg: 1,   ewind: 1,    ehp: 1,   regen: 1,   heal: 40 },
-  hard:   { name: "むずかしい", edmg: 1.35, ewind: .75, ehp: 1.2, regen: .85, heal: 25 },
+  easy:   { name: "やさしい",   edmg: .55, ewind: 1.35, ehp: .8,  regen: 1.3, heal: 60, eblock: .35 },
+  normal: { name: "ふつう",     edmg: 1,   ewind: 1,    ehp: 1,   regen: 1,   heal: 40, eblock: .6 },
+  hard:   { name: "むずかしい", edmg: 1.35, ewind: .75, ehp: 1.2, regen: .85, heal: 25, eblock: .8 },
 };
 const ROUNDS = [
   { type: "glad", name: "見習い剣闘士", icon: "🧑", tunic: 0x5BA8FF, crest: 0xFFC23D, hp: 60, dmg: 12, speed: 2.6, wind: .8, rec: .9, range: 2.1, cd: 1.4, combo: 1,
@@ -524,6 +524,15 @@ const tmp = new THREE.Vector3();
 function facingTo(from, to) { return Math.atan2(to.x - from.x, to.z - from.z); }
 
 function hitEnemy() {
+  // 予告もすきもない時のこうげきは、ふせがれる（ライオンはとびのく）。そしてすぐ反撃してくる
+  if (E.state === "approach" && Math.random() < D.eblock) {
+    if (E.def.type === "lion") {
+      tmp.subVectors(E.pos, P.pos).setY(0).normalize().multiplyScalar(1.6); E.pos.add(tmp);
+      pop(E.pos, "よけられた！", "#7A6BA8");
+    } else pop(E.pos, "ふせがれた！", "#7A6BA8");
+    E.cd = Math.min(E.cd, .15);
+    return;
+  }
   let dmg = rand(13, 17);
   let label = null, hc = "#FF9F1C";
   if (E.state === "wind" || E.state === "lungeWind") {
