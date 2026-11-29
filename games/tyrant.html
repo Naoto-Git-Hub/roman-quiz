@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>暴君皇帝を怒らせるな</title>
+<meta name="description" content="ネロ、カリグラ、コモドゥス。史実の無茶ぶりに答えて、暴君皇帝のごきげんを7日間保とう。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* Layout: 皇帝の紫（ラベンダー）背景に、ステッカーカード。上に皇帝の顔と怒りメーター、下にセリフと3つの返事。 */
+:root {
+  --bg: #EADFFF;
+  --dot: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #2B2545;
+  --muted: #625C7E;
+  --line: #2B2545;
+  --soft: #F5F1FC;
+  --c1: #FF6F91;
+  --c2: #FFC23D;
+  --c3: #3FCDA0;
+  --c4: #5BA8FF;
+  --c5: #B48CFF;
+  --calm: #3FCDA0;
+  --warn: #FFC23D;
+  --hot: #FF5C5C;
+  --display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --emoji: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+  color: var(--ink); font-family: var(--display); font-weight: 500; font-size: 16px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.topnav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; font-weight: 700; }
+.topnav a, .topnav button { font: inherit; color: var(--ink); text-decoration: none; cursor: pointer; background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 2px 14px; box-shadow: 2px 2px 0 var(--line); }
+
+header.mast { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.pre { font-weight: 800; font-size: 15px; letter-spacing: 0.08em; background: var(--ink); color: var(--bg); padding: 2px 14px; border-radius: 999px; }
+.mast h1 { margin: 0; font-weight: 800; font-size: clamp(30px, 8.6vw, 50px); line-height: 1.25; word-break: auto-phrase; }
+.mast h1 span { display: inline-block; color: var(--ch); -webkit-text-stroke: 1.5px var(--line); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--line); }
+.mast h1 span:nth-child(4n+1) { --ch: var(--c1); transform: rotate(-4deg); }
+.mast h1 span:nth-child(4n+2) { --ch: var(--c2); transform: translateY(-3px) rotate(3deg); }
+.mast h1 span:nth-child(4n+3) { --ch: var(--c5); transform: rotate(-2deg); }
+.mast h1 span:nth-child(4n+4) { --ch: var(--c4); transform: translateY(2px) rotate(4deg); }
+.sub { margin: 0; color: var(--muted); font-size: 14px; }
+
+.card { background: var(--surface); border: 3px solid var(--line); border-radius: 22px; box-shadow: 6px 6px 0 var(--line); padding: 22px clamp(16px, 5vw, 30px); display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tag { align-self: flex-start; font-weight: 800; font-size: 13px; background: var(--c2); border: 2px solid var(--line); padding: 1px 12px; border-radius: 999px; }
+.rules { margin: 0; padding-left: 1.2em; }
+.rules li::marker { color: var(--c1); }
+
+/* 皇帝えらび */
+.pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 520px) { .pick { grid-template-columns: 1fr; } }
+.emp {
+  font: inherit; color: var(--ink); cursor: pointer; text-align: center;
+  background: var(--surface); border: 3px solid var(--line); border-radius: 18px; box-shadow: 4px 4px 0 var(--line);
+  padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  transition: transform .1s, box-shadow .1s;
+}
+.emp:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.emp:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.emp:focus-visible { outline: 3px solid var(--c4); outline-offset: 3px; }
+.emp .face { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-family: var(--emoji); font-size: 40px; background: var(--cc); border: 3px solid var(--line); }
+.emp .nm { font-weight: 800; font-size: 19px; }
+.emp .yr { font-size: 12px; color: var(--muted); font-weight: 700; }
+.emp .ds { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.best { margin: 0; font-size: 13px; color: var(--muted); font-weight: 700; text-align: center; }
+
+/* ゲーム画面 */
+.hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.day { font-weight: 800; font-size: 18px; }
+.day small { font-size: 13px; color: var(--muted); }
+.throne { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.portrait { position: relative; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; background: var(--cc); border: 3px solid var(--line); box-shadow: 4px 4px 0 var(--line); font-family: var(--emoji); font-size: 58px; line-height: 1; }
+.portrait .mood { position: absolute; right: -10px; bottom: -8px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: var(--surface); border: 3px solid var(--line); }
+.meter-box { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.meter-label { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; }
+.meter-label .num { font-variant-numeric: tabular-nums; }
+.meter { height: 22px; background: var(--soft); border: 3px solid var(--line); border-radius: 999px; overflow: hidden; }
+.meter > i { display: block; height: 100%; width: 20%; border-radius: 999px; background: var(--calm); transition: width .5s ease, background-color .5s; }
+.empname { font-weight: 800; font-size: 15px; }
+
+.bubble { position: relative; margin: 0; background: var(--soft); border: 3px solid var(--line); border-radius: 18px; padding: 14px 18px; font-weight: 800; font-size: 18px; line-height: 1.6; word-break: auto-phrase; }
+.bubble::before { content: ""; position: absolute; top: -14px; left: 40px; border: 12px solid transparent; border-bottom-color: var(--line); border-top: 0; }
+.bubble::after { content: ""; position: absolute; top: -9px; left: 43px; border: 9px solid transparent; border-bottom-color: var(--soft); border-top: 0; }
+
+.choices { display: flex; flex-direction: column; gap: 10px; }
+.choice {
+  --cc: var(--c4);
+  font: inherit; font-weight: 700; color: var(--ink); text-align: left; cursor: pointer;
+  background: var(--surface); border: 3px solid var(--line); border-radius: 16px; box-shadow: 4px 4px 0 var(--line);
+  padding: 10px 14px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center;
+  transition: transform .1s, box-shadow .1s;
+}
+.choice:nth-child(2) { --cc: var(--c2); }
+.choice:nth-child(3) { --cc: var(--c3); }
+.choice:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.choice:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.choice:focus-visible { outline: 3px solid var(--c1); outline-offset: 3px; }
+.choice .num { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--cc); border: 2px solid var(--line); font-weight: 800; }
+.choice:disabled { cursor: default; opacity: .4; box-shadow: none; }
+.choice.picked { opacity: 1; background: var(--soft); }
+
+.result { background: var(--soft); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.react { margin: 0; font-weight: 800; font-size: 18px; word-break: auto-phrase; }
+.delta { align-self: flex-start; font-weight: 800; font-size: 14px; border: 2px solid var(--line); border-radius: 999px; padding: 0 12px; }
+.delta.up { background: #FFD6D6; }
+.delta.down { background: #D6F7EA; }
+.delta.zero { background: var(--surface); }
+.fact { margin: 0; background: #FFF6D6; border: 2px dashed var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; }
+.fact b { display: inline-block; font-size: 12px; background: var(--c2); border: 2px solid var(--line); border-radius: 999px; padding: 0 10px; margin-right: 6px; }
+
+.btn {
+  font: inherit; font-weight: 800; font-size: 17px; cursor: pointer; align-self: center;
+  background: var(--c1); color: var(--ink); border: 3px solid var(--line); border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--line); padding: 10px 32px; transition: transform .1s, box-shadow .1s;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.btn:focus-visible { outline: 3px solid var(--c4); outline-offset: 3px; }
+.btn.sub { background: var(--surface); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.hint { margin: 0; font-size: 12px; color: var(--muted); text-align: center; }
+
+/* 結果 */
+.end { text-align: center; align-items: center; }
+.end .big { font-family: var(--emoji); font-size: 84px; line-height: 1.1; }
+.end h2 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.35; word-break: auto-phrase; }
+.end .score { font-weight: 800; font-size: 18px; }
+.end p { margin: 0; }
+.badge { font-weight: 800; font-size: 20px; background: var(--c2); border: 3px solid var(--line); border-radius: 999px; padding: 2px 20px; box-shadow: 3px 3px 0 var(--line); }
+.history { text-align: left; align-self: stretch; }
+
+.shake { animation: shake .4s; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px) rotate(-1deg); } 40% { transform: translateX(8px) rotate(1deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+footer { text-align: center; color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="../">← メニューへ</a><button type="button" id="btn-quit" hidden>皇帝をえらびなおす</button></nav>
+
+  <header class="mast">
+    <span class="pre">ローマ宮殿サバイバル</span>
+    <h1 aria-label="暴君皇帝を怒らせるな"><span>暴</span><span>君</span><span>皇</span><span>帝</span><span>を</span><span>怒</span><span>ら</span><span>せ</span><span>る</span><span>な</span></h1>
+    <p class="sub">無茶ぶりはぜんぶ、本当にあった（と伝わる）話。</p>
+  </header>
+
+  <!-- スタート -->
+  <section class="card" id="screen-start">
+    <span class="tag">あそびかた</span>
+    <ul class="rules">
+      <li>きみは皇帝につかえる宮殿の家来。</li>
+      <li>皇帝の無茶ぶりに、3つの返事から1つをえらぼう。</li>
+      <li>怒りメーターが100になったらアウト。<b>7日間</b>生きのびればクリア！</li>
+    </ul>
+    <p class="best" id="best" hidden></p>
+    <div class="pick" id="pick"></div>
+  </section>
+
+  <!-- ゲーム -->
+  <section class="card" id="screen-game" hidden>
+    <div class="hud">
+      <span class="day" id="day">1日目 <small>/ 7日</small></span>
+      <span class="empname" id="empname"></span>
+    </div>
+    <div class="throne">
+      <div class="portrait" id="portrait"><span id="face"></span><span class="mood" id="mood" aria-hidden="true"></span></div>
+      <div class="meter-box">
+        <div class="meter-label"><span>怒りメーター</span><span class="num" id="anger-num">20 / 100</span></div>
+        <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" id="meter"><i id="meter-bar"></i></div>
+        <span class="sub" id="mood-text"></span>
+      </div>
+    </div>
+    <p class="bubble" id="line"></p>
+    <div class="choices" id="choices"></div>
+    <div class="result" id="result" hidden>
+      <p class="react" id="react"></p>
+      <span class="delta" id="delta"></span>
+      <p class="fact" id="fact"></p>
+      <button class="btn" type="button" id="btn-next">次の日へ</button>
+    </div>
+    <p class="hint">キーボードの 1〜3 で返事、Enter で次へ</p>
+  </section>
+
+  <!-- 結果 -->
+  <section class="card end" id="screen-end" hidden>
+    <div class="big" id="end-icon"></div>
+    <h2 id="end-title"></h2>
+    <span class="badge" id="end-badge"></span>
+    <p class="score" id="end-score"></p>
+    <p id="end-text"></p>
+    <p class="fact history" id="end-history"></p>
+    <div class="row">
+      <button class="btn" type="button" id="btn-retry">同じ皇帝にもう一回</button>
+      <button class="btn sub" type="button" id="btn-change">ほかの皇帝にする</button>
+    </div>
+  </section>
+
+  <footer>出来事はスエトニウスやカッシウス・ディオなど、古代の歴史家の記録にもとづいています。ウワサや大げさに書かれた話もふくまれます。</footer>
+</div>
+
+<script>
+// d = 怒りの増減（マイナスでごきげん）
+const EMPERORS = {
+  nero: {
+    name: "ネロ", years: "在位 54〜68年", face: "🎶", color: "var(--c1)",
+    desc: "歌と竪琴が大好きな、自称・天才芸術家。",
+    lose: "罰として、ネロの5時間コンサートを最前列で聞かされることに…。",
+    history: "ネロは68年、反乱で追いつめられて命を落とした。最後の言葉は「なんと偉大な芸術家が死ぬことか」だったと伝わる。",
+    react: {
+      good: ["うむ、おまえは芸術がわかっているな！", "すばらしい！おまえを親衛隊…いや、拍手隊に入れてやろう", "そうだろう、そうだろう！"],
+      mid: ["ふむ…まあよい", "なんだその返事は。まあ今日は気分がいい", "……ふーん"],
+      bad: ["なにぃ！？芸術がわからぬやつめ！", "おまえ、わたしの歌をバカにしたな！？", "その口、竪琴の弦でぬいつけてやろうか！"],
+    },
+    events: [
+      { line: "今夜はわたしのコンサートだ。何時間でも聞いていけ！",
+        c: [["すばらしい！もう1曲お願いします！", -15], ["ちょっとトイレに行ってきます", 35], ["こっそり寝る", 20]],
+        fact: "ネロの歌の公演中は会場から出ることが禁止され、死んだふりをして運び出してもらった人もいたと伝わる。" },
+      { line: "新しい竪琴の曲を作った。感想を言ってみよ。",
+        c: [["音楽の神アポロンのようです！", -15], ["ちょっと音がずれてました", 40], ["もう一回聞きたいです", -5]],
+        fact: "ネロはギリシャの歌のコンテストに次々と出場し、たくさんの優勝の冠を持ち帰った。審査員は、もちろん皇帝を落とせなかった。" },
+      { line: "オリンピックの戦車競走で優勝したぞ。とちゅうで落ちたけどな！",
+        c: [["さすが優勝です！", -10], ["落ちたら失格では…？", 40], ["10頭立ての戦車なんて神わざです！", -15]],
+        fact: "67年、ネロは10頭立ての戦車でオリンピックに出場。とちゅうで転げ落ちてゴールできなかったのに、優勝あつかいになった。" },
+      { line: "新しい宮殿を建てた。天井がぐるぐる回る食堂つきだ！",
+        c: [["まるで神さまのおうちです！", -15], ["税金、高くなりませんか？", 35], ["天井が回ったら目が回りそう", 10]],
+        fact: "ネロの「黄金宮殿」には回る天井の食堂があったと伝わる。完成したときネロは「これでやっと人間らしい家に住める」と言った。" },
+      { line: "ローマが燃えてしまった…。みんな、わたしが火をつけたと言っているらしい。",
+        c: [["そんなのただのウワサです！", -5], ["火事のあいだ歌っていたって本当ですか？", 35], ["町を建てなおすのを手伝います！", -15]],
+        fact: "64年のローマ大火で「ネロが燃える町を見ながら歌った」というウワサが広まった。でも実際は町の外にいて、急いで戻って人々を助けたとも言われる。" },
+      { line: "先生のセネカがお説教ばかりでうるさいのだ。",
+        c: [["先生の言うことも聞いてみては？", 25], ["陛下がいちばん正しいです", -10], ["そういえば陛下の新曲が聞きたいです", -15]],
+        fact: "哲学者セネカはネロの先生だった。はじめのころのネロは、セネカの助けでよい政治をしていた。" },
+      { line: "これから詩を朗読する。拍手の練習はしてきたか？",
+        c: [["拍手の練習、バッチリです！", -15], ["拍手ってそんなに大事ですか？", 30], ["手が痛いので、うなずくだけにします", 20]],
+        fact: "ネロは5000人もの若者に、いろいろな種類の拍手を練習させた応援団を持っていた。" },
+      { line: "ギリシャの人々はわたしの歌をわかってくれる。ローマ人とはちがう！",
+        c: [["ギリシャ、最高ですね！", -10], ["ローマ人もわかってますよ（たぶん）", 10], ["ギリシャは遠いので留守番します", 20]],
+        fact: "ギリシャが大好きなネロは、お礼にギリシャの人々の税金をなくしてしまった。" },
+    ],
+  },
+  caligula: {
+    name: "カリグラ", years: "在位 37〜41年", face: "🐴", color: "var(--c2)",
+    desc: "自分は神さまだと言い出した、気まぐれ皇帝。",
+    lose: "罰として、愛馬インキタトゥスのお世話係にされてしまった…。",
+    history: "カリグラは41年、自分を守るはずの親衛隊の隊長たちに暗殺された。皇帝だったのは、わずか4年ほどだった。",
+    react: {
+      good: ["ははは！おまえは話がわかるな！", "よろしい。神であるわたしが、ほめてつかわす", "気に入った！馬の次にな！"],
+      mid: ["ふーん。まあいいだろう", "神は寛大だ。今日のところはゆるす", "……つまらん返事だな"],
+      bad: ["神にさからう気か！？", "インキタトゥスのほうが、おまえより賢いぞ！", "うるさい！神の命令はぜったいだ！"],
+    },
+    events: [
+      { line: "わが愛馬インキタトゥスを、執政官にしようと思う。",
+        c: [["すばらしい馬です、きっと名執政官に！", -15], ["馬はしゃべれないのでは…", 40], ["では、わたしは馬の秘書になります", -10]],
+        fact: "カリグラは愛馬インキタトゥスに大理石の馬小屋と宝石の首輪をあたえ、執政官にしようとしていたと伝わる。" },
+      { line: "わたしは神である。神々の像の頭を、わたしの顔に取りかえよ。",
+        c: [["ははーっ、神さま！", -10], ["陛下は人間ですよね？", 45], ["どの角度のお顔がよろしいですか？", -15]],
+        fact: "カリグラは自分を生きた神だと言い、ギリシャの神々の像の頭を、自分の顔に取りかえさせたと伝わる。" },
+      { line: "海の神との戦いに勝ったぞ！兵士たちよ、戦利品の貝がらを集めろ！",
+        c: [["いちばんきれいな貝がらをどうぞ！", -15], ["海とは戦えないのでは…", 40], ["ついでにカニもつかまえます", -5]],
+        fact: "40年、カリグラはブリタニアへの遠征をやめて、兵士たちに海岸の貝がらを「海からの戦利品」として集めさせたと伝わる。" },
+      { line: "船をならべて海の上に橋をつくった。馬で走りわたるぞ！",
+        c: [["海を走る皇帝！かっこいい！", -15], ["お金のむだでは…", 35], ["船よいしないか心配です", 5]],
+        fact: "カリグラはバイアエの湾に船をならべて、5キロ以上の橋をつくり、馬で走りわたったと伝わる。" },
+      { line: "ゆうべは月の女神とおしゃべりしたのだ。おまえにも見えたか？",
+        c: [["はい、とても美しい女神さまでした！", -15], ["見えませんでした", 30], ["わたしには月しか見えませんでした", 15]],
+        fact: "カリグラは「月の女神と話している」と言っていた、と歴史家スエトニウスが書いている。" },
+      { line: "新年だ。皇帝へのお年玉は持ってきたか？",
+        c: [["全財産をどうぞ！", -15], ["お年玉って、もらう側では…？", 35], ["出世したら払います", 15]],
+        fact: "カリグラは新年、宮殿の入口に立って人々からお金の贈り物を受け取った。お金の山の上をはだしで歩いたり、ころがったりしたとも伝わる。" },
+      { line: "暑い日に劇場の日よけを外して、観客を日なたにしてやろう。",
+        c: [["では、わたしは日がさを持っていきます", 15], ["陛下のおかげで日焼けできます！", -10], ["みんながかわいそうです", 30]],
+        fact: "カリグラは暑い日に劇場の日よけを外させ、観客が帰ることも禁止したことがあったと伝わる。" },
+      { line: "宮殿から神殿まで橋をかけた。神ユピテルとおしゃべりしに行くのだ。",
+        c: [["ユピテルさまによろしく！", -10], ["神さまと話せるんですか？", 30], ["おみやげに雷をもらってきてください", 5]],
+        fact: "カリグラは宮殿からカピトリウムの丘のユピテル神殿まで橋をかけ、神と話しに行ったと伝わる。" },
+    ],
+  },
+  commodus: {
+    name: "コモドゥス", years: "在位 180〜192年", face: "🦁", color: "var(--c3)",
+    desc: "自分で闘技場に出る、剣闘士オタク皇帝。",
+    lose: "罰として、闘技場でコモドゥスの練習相手にされてしまった…。",
+    history: "コモドゥスは192年の大みそか、レスリングの練習相手に暗殺された。お父さんは名君マルクス・アウレリウスだった。",
+    react: {
+      good: ["ははっ！おまえはわかっているな！", "よし、わたしのファンクラブ会員第1号にしてやろう", "さすが、見る目がある！"],
+      mid: ["ふむ。まあいい", "……筋トレしてくるか", "おまえ、ちょっと声が小さいぞ"],
+      bad: ["なんだと！？わたしはヘラクレスだぞ！", "闘技場で会おうではないか…！", "このこん棒が見えないのか！"],
+    },
+    events: [
+      { line: "今日はわたしが剣闘士としてコロッセウムに出るぞ！",
+        c: [["ローマ最強の剣闘士です！", -15], ["皇帝が戦うんですか…？", 35], ["応援うちわを作ってきます！", -10]],
+        fact: "コモドゥスは自分で剣闘士として何百回も闘技場に出た。皇帝が負けないよう、手加減された試合が多かったと言われる。" },
+      { line: "わたしはヘラクレスの生まれかわりだ。ライオンの毛皮を着て、こん棒を持つぞ。",
+        c: [["よっ、ヘラクレス！", -15], ["その毛皮、暑くないですか？", 20], ["こん棒、重そうですね（笑）", 30]],
+        fact: "コモドゥスはライオンの毛皮とこん棒でヘラクレスの格好をし、その姿の像も作らせた。像はいまもローマの博物館にある。" },
+      { line: "ローマの名前を『コモディアナ』に変えよう。",
+        c: [["いい名前！地図を書きかえます！", -15], ["ロムルスが泣きますよ", 35], ["略して『コモ』はどうですか", 10]],
+        fact: "コモドゥスは本当にローマの名前を「コロニア・コモディアナ」に変えてしまった。" },
+      { line: "1年の12か月を、ぜんぶわたしの名前にしよう。",
+        c: [["覚えやすくて最高です！", -10], ["何月かわからなくなります", 30], ["わたしの誕生月だけはそのままで…", 15]],
+        fact: "コモドゥスは12か月の名前を、ぜんぶ自分の名前や呼び名に変えた。「アマゾニウス」「インウィクトゥス（無敵）」などだ。" },
+      { line: "闘技場でダチョウを弓で射るぞ。見ておれ！",
+        c: [["さすが弓の名人！", -15], ["笑いをこらえるため、葉っぱをかみながら見ます", 5], ["ダチョウがかわいそう…", 25]],
+        fact: "見物していた元老院議員の歴史家ディオは、笑いをこらえるために月桂樹の葉っぱをかんでいたと、自分で書き残している。" },
+      { line: "父上は立派な哲学者だった。わたしとくらべてどうだ？",
+        c: [["陛下のほうが、ずっと強いです！", -10], ["お父上の本、すばらしいですよね", 30], ["どちらもすごいです", 5]],
+        fact: "父マルクス・アウレリウスは「五賢帝」のひとり。彼が書いた『自省録』は、いまも世界中で読まれている。" },
+      { line: "闘技場に出たので、出演料をもらうぞ。国のお金からな！",
+        c: [["当然のごほうびです！", -10], ["それ、みんなの税金では…", 35], ["わたしも出たら、もらえますか？", 10]],
+        fact: "コモドゥスは闘技場に出るたびに、国のお金からばく大な出演料を受け取った。" },
+      { line: "元老院のみんなに、わたしをたたえる言葉を声をそろえて言わせるのだ。",
+        c: [["まず、わたしが大声で言います！", -15], ["議員さんたちは忙しいのでは", 25], ["かけ声を考えておきます", -5]],
+        fact: "元老院議員たちは闘技場で、コモドゥスをたたえる決まり文句を声をそろえて叫ばされたと、その場にいたディオが書いている。" },
+    ],
+  },
+};
+
+const DAYS = 7;
+const START_ANGER = 20;
+const BEST_KEY = "tyrant-game-best";
+const $ = (id) => document.getElementById(id);
+const screens = { start: $("screen-start"), game: $("screen-game"), end: $("screen-end") };
+let g = null;
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+function loadBest() { try { return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; } catch (e) { return {}; } }
+function saveBest(b) { try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) {} }
+
+function show(name) {
+  for (const k in screens) screens[k].hidden = k !== name;
+  $("btn-quit").hidden = name !== "game";
+  window.scrollTo({ top: 0 });
+}
+
+function renderPick() {
+  const box = $("pick");
+  box.innerHTML = "";
+  for (const id in EMPERORS) {
+    const e = EMPERORS[id];
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "emp"; b.style.setProperty("--cc", e.color);
+    b.innerHTML = '<span class="face" aria-hidden="true"></span><span class="nm"></span><span class="yr"></span><span class="ds"></span>';
+    b.querySelector(".face").textContent = e.face;
+    b.querySelector(".nm").textContent = e.name;
+    b.querySelector(".yr").textContent = e.years;
+    b.querySelector(".ds").textContent = e.desc;
+    b.addEventListener("click", () => start(id));
+    box.appendChild(b);
+  }
+  const best = loadBest();
+  const done = Object.keys(EMPERORS).filter((id) => best[id] === "clear").map((id) => EMPERORS[id].name);
+  $("best").hidden = done.length === 0;
+  $("best").textContent = "クリアした皇帝：" + done.join("、");
+}
+
+function moodOf(a) {
+  if (a < 30) return ["😊", "ごきげん", "var(--calm)"];
+  if (a < 60) return ["😐", "ふつう", "var(--warn)"];
+  if (a < 85) return ["😠", "イライラ中…", "var(--hot)"];
+  return ["🤬", "爆発寸前！！", "var(--hot)"];
+}
+function renderMeter() {
+  const [m, text, color] = moodOf(g.anger);
+  $("mood").textContent = m;
+  $("mood-text").textContent = "皇帝のきげん：" + text;
+  $("meter-bar").style.width = Math.max(4, g.anger) + "%";
+  $("meter-bar").style.backgroundColor = color;
+  $("anger-num").textContent = g.anger + " / 100";
+  $("meter").setAttribute("aria-valuenow", g.anger);
+}
+
+function start(id) {
+  const e = EMPERORS[id];
+  g = { id, e, anger: START_ANGER, day: 1, order: shuffle(e.events).slice(0, DAYS), answered: false };
+  $("face").textContent = e.face;
+  $("portrait").style.setProperty("--cc", e.color);
+  $("empname").textContent = "皇帝 " + e.name;
+  show("game");
+  renderDay();
+}
+
+function renderDay() {
+  const ev = g.order[g.day - 1];
+  g.answered = false;
+  $("day").innerHTML = g.day + "日目 <small>/ " + DAYS + "日</small>";
+  $("line").textContent = g.e.name + "「" + ev.line + "」";
+  $("result").hidden = true;
+  renderMeter();
+  const box = $("choices");
+  box.innerHTML = "";
+  shuffle(ev.c).forEach(([t, d], i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "choice"; b.id = "ch-" + i;
+    b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="t"></span>';
+    b.querySelector(".t").textContent = t;
+    b.addEventListener("click", () => answer(b, d, ev));
+    box.appendChild(b);
+  });
+}
+
+function answer(btn, base, ev) {
+  if (!g || g.answered) return;
+  g.answered = true;
+  // 皇帝の気まぐれで、毎回すこしだけブレる
+  const d = base + Math.round(Math.random() * 10 - 5);
+  g.anger = Math.max(0, Math.min(100, g.anger + d));
+  document.querySelectorAll(".choice").forEach((b) => { b.disabled = true; });
+  btn.classList.add("picked");
+  const kind = base <= -5 ? "good" : base < 25 ? "mid" : "bad";
+  $("react").textContent = g.e.name + "「" + pickOne(g.e.react[kind]) + "」";
+  const dl = $("delta");
+  dl.className = "delta " + (d > 0 ? "up" : d < 0 ? "down" : "zero");
+  dl.textContent = d > 0 ? "怒り +" + d + " 🔥" : d < 0 ? "怒り " + d + " ✨" : "怒り ±0";
+  $("fact").innerHTML = "<b>ほんとうにあった話</b>";
+  $("fact").append(ev.fact);
+  renderMeter();
+  if (d >= 25) {
+    const p = $("portrait");
+    p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake");
+  }
+  const over = g.anger >= 100;
+  $("btn-next").textContent = over ? "ど、どうなる…？" : g.day >= DAYS ? "7日目をのりきった…？" : "次の日へ";
+  $("result").hidden = false;
+  $("btn-next").focus({ preventScroll: true });
+  $("result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+
+function next() {
+  if (!g || !g.answered) return;
+  if (g.anger >= 100) return finish(false);
+  if (g.day >= DAYS) return finish(true);
+  g.day++;
+  renderDay();
+}
+
+function finish(win) {
+  const e = g.e;
+  if (win) {
+    const a = g.anger;
+    const [icon, title, badge] = a < 30 ? ["👑", "皇帝のお気に入りになった！", "宮殿の大臣"]
+      : a < 60 ? ["🏛️", "7日間、生きのびた！", "ベテラン家来"]
+      : ["😅", "ギリギリ生きのびた…！", "ハラハラ家来"];
+    $("end-icon").textContent = icon;
+    $("end-title").textContent = title;
+    $("end-badge").textContent = badge;
+    $("end-score").textContent = "さいごの怒りメーター：" + a + " / 100";
+    $("end-text").textContent = e.name + "のきげんをとりつづけた、すごい家来だ。";
+    const best = loadBest(); best[g.id] = "clear"; saveBest(best);
+  } else {
+    $("end-icon").textContent = "💥";
+    $("end-title").textContent = "皇帝が怒りだした！";
+    $("end-badge").textContent = (g.day - 1) + "日間 生きのびた";
+    $("end-score").textContent = g.day + "日目でアウト";
+    $("end-text").textContent = e.lose;
+  }
+  $("end-history").innerHTML = "<b>その後の" + e.name + "</b>";
+  $("end-history").append(e.history);
+  show("end");
+  $("btn-retry").focus({ preventScroll: true });
+}
+
+$("btn-next").addEventListener("click", next);
+$("btn-retry").addEventListener("click", () => start(g.id));
+$("btn-change").addEventListener("click", () => { g = null; renderPick(); show("start"); });
+$("btn-quit").addEventListener("click", () => { g = null; renderPick(); show("start"); });
+document.addEventListener("keydown", (ev) => {
+  if (screens.game.hidden || !g) return;
+  if (!g.answered && /^[1-3]$/.test(ev.key)) {
+    const b = $("ch-" + (parseInt(ev.key, 10) - 1));
+    if (b) b.click();
+  } else if (g.answered && ev.key === "Enter" && document.activeElement !== $("btn-next")) {
+    next();
+  }
+});
+
+renderPick();
+</script>
+</body>
+</html>
