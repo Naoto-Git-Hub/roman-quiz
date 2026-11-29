@@ -152,6 +152,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; }
       <li><b>画面をタップ</b>（またはスペースキー）でジャンプ。長押しすると高くとぶよ。</li>
       <li>岩や雪玉にぶつかると、象が何頭かはぐれてしまう。</li>
       <li>食料とあたたかさが0になると、象がどんどん弱っていく。アイテムで回復しよう。</li>
+      <li><b>落とし穴に落ちたら、その場でゲームオーバー！</b></li>
       <li>象が1頭でも残ってイタリアに着けばクリア！</li>
     </ul>
     <div class="items">
@@ -161,6 +162,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; }
       <span><i>🫧</i>はねる雪玉：タイミングを見て</span>
       <span><i>❗</i>上から岩が落ちてくる</span>
       <span><i>🪨</i>岩</span>
+      <span><i>🕳️</i>落とし穴：落ちたら即ゲームオーバー！</span>
       <span><i>🌾</i>食料</span>
       <span><i>🔥</i>たき火：あたたまる</span>
     </div>
@@ -221,20 +223,20 @@ const PHASES = [
   { at: 0, name: "ローヌ川をわたる", cap: "川の向こうでは、ガリア人の部族が待ちかまえていた！走ってくるガリア人はスピードが速いぞ。",
     sky: ["#8FD3FF", "#E2F5FF"], ground: "#7FCB6A", line: "#5EA84C", cold: 1, spawn: [1.25, 1.9], kinds: { gaul: 1, gaulrun: .55, food: .5, fire: .2 } },
   { at: .15, name: "山の民の待ちぶせ", cap: "山に住むガリア人の部族が、道をふさぎ、がけの上から岩を落としてきた！「❗」のマークに注意！",
-    sky: ["#9CC8F0", "#E6F0FA"], ground: "#8FB86E", line: "#6E9650", cold: 1.2, spawn: [1.0, 1.6], kinds: { gaul: .5, gaulrun: .6, fall: 1.1, food: .45, fire: .3 } },
-  { at: .4, name: "雪の峠", cap: "秋なのに、峠はもう雪。転がる雪玉に、はねる雪玉も！たき火であたたまろう。",
-    sky: ["#B4C2DA", "#EEF3FA"], ground: "#F4F8FF", line: "#C9D6EA", cold: 2.4, snow: true, spawn: [0.95, 1.5], kinds: { snowball: 1, bounce: .8, rock: .3, food: .45, fire: .7 } },
+    sky: ["#9CC8F0", "#E6F0FA"], ground: "#8FB86E", line: "#6E9650", cold: 1.2, spawn: [1.0, 1.6], kinds: { gaul: .5, gaulrun: .6, fall: 1.1, pit: .35, food: .45, fire: .3 } },
+  { at: .4, name: "雪の峠の山道", cap: "がけぞいの細い山道は雪でつるつる。道がとぎれた所に落ちたらおしまい！雪玉にも注意。",
+    sky: ["#B4C2DA", "#EEF3FA"], ground: "#F4F8FF", line: "#C9D6EA", cold: 2.4, snow: true, path: true, spawn: [0.95, 1.5], kinds: { snowball: 1, bounce: .8, pit: .55, food: .45, fire: .7 } },
   { at: .75, name: "がけくずれの下り道", cap: "道をふさぐ大岩は、火で熱してから酢をかけて、くだいて進んだと伝わるよ。",
-    sky: ["#A8D4F5", "#E8F5FF"], ground: "#B8A88E", line: "#958467", cold: 1.4, spawn: [0.9, 1.45], kinds: { rock: 1.1, fall: .6, bounce: .3, food: .45, fire: .35 } },
+    sky: ["#A8D4F5", "#E8F5FF"], ground: "#B8A88E", line: "#958467", cold: 1.4, spawn: [0.9, 1.45], kinds: { rock: 1.1, fall: .6, bounce: .3, pit: .45, food: .45, fire: .35 } },
   { at: .92, name: "イタリアが見えた！", cap: "ハンニバルは山の上から広がるイタリアの平野を指さして、兵士たちをはげましたよ。",
     sky: ["#FFD39A", "#FFF3DA"], ground: "#8ED37A", line: "#6BB35A", cold: .6, spawn: [1.4, 2.0], kinds: { food: .7 } },
 ];
 
 // 難易度: speed=スクロール速度, spawn=出現間隔の倍率, dmg=ぶつかった時に減る頭数, drain=ゲージの減る速さ, inv=無敵時間, items=アイテムの出やすさ, chase=走るガリア人の速さ
 const DIFFS = {
-  easy:   { name: "やさしい",   speed: .85, spawn: 1.3, dmg: [1, 2], drain: .6,  inv: 2.0, items: 1.4, chase: 1.35 },
-  normal: { name: "ふつう",     speed: 1,   spawn: 1,   dmg: [2, 4], drain: 1,   inv: 1.5, items: 1,   chase: 1.55 },
-  hard:   { name: "むずかしい", speed: 1.2, spawn: .7, dmg: [3, 6], drain: 1.5, inv: 1.0, items: .65, chase: 1.75 },
+  easy:   { name: "やさしい",   speed: .85, spawn: 1.3, dmg: [1, 2], drain: .6,  inv: 2.0, items: 1.4, chase: 1.35, pit: [90, 115] },
+  normal: { name: "ふつう",     speed: 1,   spawn: 1,   dmg: [2, 4], drain: 1,   inv: 1.5, items: 1,   chase: 1.55, pit: [110, 145] },
+  hard:   { name: "むずかしい", speed: 1.2, spawn: .7, dmg: [3, 6], drain: 1.5, inv: 1.0, items: .65, chase: 1.75, pit: [140, 185] },
 };
 const HAZARDS = ["rock", "snowball", "fall", "gaul", "gaulrun", "bounce"];
 
@@ -299,6 +301,7 @@ function spawn(p) {
   const o = { kind, x: W + 60, y: GROUND, vy: 0, rot: 0, ph: rand(0, Math.PI) };
   if (kind === "food") o.y = Math.random() < .55 ? GROUND - 170 : GROUND - 50;
   if (kind === "fall") { o.x = W * rand(.72, 1.05); o.y = -60; o.landed = false; }
+  if (kind === "pit") { o.w = rand(s.d.pit[0], s.d.pit[1]); o.x = W + o.w / 2 + 30; }
   s.objs.push(o);
 }
 
@@ -332,7 +335,7 @@ function update(dt) {
   let pi = 0; for (let i = 0; i < PHASES.length; i++) if (prog >= PHASES[i].at) pi = i;
   if (pi !== s.phase) { s.phase = pi; toast(PHASES[pi]); }
   const p = PHASES[pi];
-  const speed = (300 + prog * 90) * s.d.speed;
+  const speed = s.falling ? 0 : (300 + prog * 90) * s.d.speed;
   s.scroll += speed * dt;
 
   // 食料・あたたかさ
@@ -343,11 +346,20 @@ function update(dt) {
     if (s.starve >= 1.4) { s.starve = 0; lose(1, s.food <= 0 ? "おなかペコペコ -1頭" : "さむい… -1頭"); }
   } else s.starve = 0;
 
-  // 象のジャンプ
-  if (!s.onGround) {
+  // 象のジャンプ・落とし穴
+  const overPit = () => s.objs.some((o) => o.kind === "pit" && PX > o.x - o.w / 2 + 16 && PX < o.x + o.w / 2 - 16);
+  if (s.falling) {
+    s.vy += 2300 * dt; s.py += s.vy * dt;
+    if (s.py > H + 140) return finish(false, "pit");
+  } else if (!s.onGround) {
     s.vy += 2300 * dt;
     s.py += s.vy * dt;
-    if (s.py >= GROUND) { s.py = GROUND; s.vy = 0; s.onGround = true; }
+    if (s.py >= GROUND) {
+      if (overPit()) s.falling = true;
+      else { s.py = GROUND; s.vy = 0; s.onGround = true; }
+    }
+  } else if (overPit()) {
+    s.falling = true; s.onGround = false; s.vy = 0;
   }
   s.inv = Math.max(0, s.inv - dt);
   s.shake = Math.max(0, s.shake - dt);
@@ -357,8 +369,9 @@ function update(dt) {
   if (s.nextSpawn <= 0 && prog < .985) {
     spawn(p);
     // ジャンプ1回（約0.75秒）でかならずよけられるよう、最低限の間隔をあける
-    const fast = ["gaulrun", "snowball", "bounce"].includes(s.objs[s.objs.length - 1].kind);
-    s.nextSpawn = Math.max(0.88, rand(p.spawn[0], p.spawn[1]) * s.d.spawn) + (fast ? 0.3 : 0);
+    const lastKind = s.objs[s.objs.length - 1].kind;
+    const fast = ["gaulrun", "snowball", "bounce"].includes(lastKind);
+    s.nextSpawn = Math.max(0.88, rand(p.spawn[0], p.spawn[1]) * s.d.spawn) + (fast ? 0.3 : 0) + (lastKind === "pit" ? 0.35 : 0);
   }
 
   // 動き・当たり判定
@@ -372,7 +385,7 @@ function update(dt) {
       o.vy += 820 * dt; o.y += o.vy * dt;
       if (o.y >= GROUND) { o.y = GROUND; o.landed = true; o.kind = "rock"; }
     }
-    if (o.dead) continue;
+    if (o.dead || o.kind === "pit" || s.falling) continue;
     if (!overlap(me, hitbox(o))) continue;
     if (o.kind === "food") { o.dead = true; s.food = Math.min(100, s.food + 35); s.pops.push({ x: o.x, y: o.y - 50, text: "食料 +35", color: "#C77A00", life: 1 }); }
     else if (o.kind === "fire") { o.dead = true; s.warm = Math.min(100, s.warm + 45); s.pops.push({ x: o.x, y: GROUND - 70, text: "ぽかぽか +45", color: "#E0503A", life: 1 }); }
@@ -383,7 +396,7 @@ function update(dt) {
       s.inv = s.d.inv; s.shake = .3;
     }
   }
-  s.objs = s.objs.filter((o) => !o.dead && o.x > -80);
+  s.objs = s.objs.filter((o) => !o.dead && o.x > -80 - (o.w || 0));
 
   // 雪
   if (p.snow && Math.random() < dt * 40) s.flakes.push({ x: rand(0, W + 200), y: -10, v: rand(60, 130), r: rand(2, 4.5) });
@@ -456,6 +469,39 @@ function drawMountains(list, period, off, color, cap) {
   }
 }
 
+// 雪の山道：がけぞいの細い道と、その下の深い谷
+function valleyGradient() {
+  const vg = ctx.createLinearGradient(0, GROUND, 0, H);
+  vg.addColorStop(0, "#8EA0C8"); vg.addColorStop(1, "#4A5788");
+  return vg;
+}
+function drawMountainPath() {
+  // 谷
+  ctx.fillStyle = valleyGradient();
+  ctx.fillRect(-10, GROUND, W + 20, H - GROUND + 10);
+  // 谷底の木（遠くなのでゆっくり流れる）
+  for (let x = -(s.scroll * .5 % 120); x < W + 60; x += 120) emoji("🌲", x, H + 6, 34);
+  // 道（雪の積もった岩だな）
+  const top = GROUND, thick = 34;
+  ctx.fillStyle = "#8C7B66";
+  ctx.beginPath();
+  ctx.moveTo(-10, top);
+  ctx.lineTo(W + 10, top);
+  for (let x = W + 10; x >= -10; x -= 40) {
+    const k = ((x + s.scroll) / 40) | 0;
+    ctx.lineTo(x, top + thick + ((k * 37) % 13));
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#FFFFFF"; ctx.fillRect(-10, top, W + 20, 9);
+  ctx.fillStyle = "#D9E4F3"; ctx.fillRect(-10, top + 9, W + 20, 3);
+  // 道ばたの木のくい
+  ctx.fillStyle = "#6B4F3A";
+  for (let x = -(s.scroll % 170); x < W + 20; x += 170) {
+    ctx.fillRect(x, top - 26, 7, 28);
+    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(x - 1, top - 28, 9, 4); ctx.fillStyle = "#6B4F3A";
+  }
+}
+
 function draw() {
   const p = PHASES[Math.max(0, s.phase)];
   ctx.save();
@@ -469,16 +515,42 @@ function draw() {
   drawMountains(NEAR, 1200, s.scroll * .35, "#8395BE", p.snow || s.phase === 2 || s.phase === 1);
 
   // 地面
-  ctx.fillStyle = p.ground; ctx.fillRect(-10, GROUND, W + 20, H - GROUND + 10);
-  ctx.fillStyle = p.line; ctx.fillRect(-10, GROUND, W + 20, 6);
-  ctx.fillStyle = p.line;
-  for (let x = -(s.scroll % 80); x < W; x += 80) ctx.fillRect(x, GROUND + 30, 36, 5);
+  if (p.path) drawMountainPath();
+  else {
+    ctx.fillStyle = p.ground; ctx.fillRect(-10, GROUND, W + 20, H - GROUND + 10);
+    ctx.fillStyle = p.line; ctx.fillRect(-10, GROUND, W + 20, 6);
+    ctx.fillStyle = p.line;
+    for (let x = -(s.scroll % 80); x < W; x += 80) ctx.fillRect(x, GROUND + 30, 36, 5);
+  }
 
-  // なかまの象（後ろをついてくる）
+  // 落とし穴（山道では、がけの切れ目）
+  for (const o of s.objs) {
+    if (o.kind !== "pit") continue;
+    const x0 = o.x - o.w / 2;
+    if (p.path) {
+      ctx.fillStyle = valleyGradient();
+      ctx.fillRect(x0, GROUND - 1, o.w, H - GROUND + 2);
+    } else {
+      const pg = ctx.createLinearGradient(0, GROUND, 0, H);
+      pg.addColorStop(0, "#2B2545"); pg.addColorStop(1, "#120F22");
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.moveTo(x0, GROUND - 1);
+      ctx.lineTo(x0 + o.w, GROUND - 1);
+      ctx.lineTo(x0 + o.w - 10, H + 2);
+      ctx.lineTo(x0 + 10, H + 2);
+      ctx.closePath(); ctx.fill();
+    }
+    emoji("⚠️", x0 - 22, GROUND - 4, 30);
+  }
+
+  // なかまの象（後ろをついてくる。穴の上ではぴょんととぶ）
   const followers = Math.min(4, s.elephants - 1);
   for (let i = followers; i >= 1; i--) {
-    const bob = Math.abs(Math.sin(s.t * 6 + i)) * 4;
-    emoji("🐘", PX - 66 * i, GROUND + 4 - bob, 54, true);
+    const fx = PX - 66 * i;
+    const overHole = s.objs.some((o) => o.kind === "pit" && fx > o.x - o.w / 2 - 20 && fx < o.x + o.w / 2 + 20);
+    const bob = overHole ? 70 : Math.abs(Math.sin(s.t * 6 + i)) * 4;
+    emoji("🐘", fx, GROUND + 4 - bob, 54, true);
   }
 
   // もの
@@ -527,11 +599,10 @@ function draw() {
     } else if (o.kind === "fire") emoji("🔥", o.x, GROUND + 4, 58);
   }
 
-  // ハンニバルの象
-  if (!(s.inv > 0 && Math.floor(s.t * 12) % 2 === 0)) {
-    const tilt = s.onGround ? Math.sin(s.t * 10) * .04 : -.12;
-    emoji("🐘", PX, s.py + 8, 92, true, tilt);
-  }
+  // ハンニバルの象（ぶつかった直後は、頭の上に💫を出す。点滅はさせない）
+  const tilt = s.falling ? .6 : s.onGround ? Math.sin(s.t * 10) * .04 : -.12;
+  emoji("🐘", PX, s.py + 8, 92, true, tilt);
+  if (s.inv > 0 && !s.falling) emoji("💫", PX + Math.sin(s.t * 8) * 10, s.py - 74, 36);
 
   // 雪
   ctx.fillStyle = "#FFFFFF";
@@ -572,7 +643,7 @@ function startGame(diff) {
   $("stage").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
 }
 
-function finish(win) {
+function finish(win, reason) {
   s.over = true;
   cancelAnimationFrame(raf);
   const n = s.elephants;
@@ -588,10 +659,11 @@ function finish(win) {
     if (b === null || n > b) saveBest(s.diff, n);
   } else {
     const km = Math.round(Math.min(1, s.t / DURATION) * 100);
-    $("end-icon").textContent = "🥶";
-    $("end-title").textContent = "象がいなくなってしまった…";
+    const pit = reason === "pit";
+    $("end-icon").textContent = pit ? "🕳️" : "🥶";
+    $("end-title").textContent = pit ? "落とし穴に落ちてしまった…" : "象がいなくなってしまった…";
     $("end-badge").textContent = "旅の " + km + "% まで進んだ";
-    $("end-score").textContent = "あとすこし！アイテムをうまく取ろう";
+    $("end-score").textContent = pit ? "⚠️のマークが見えたら、穴の手前でジャンプ！" : "あとすこし！アイテムをうまく取ろう";
   }
   $("end-diff").textContent = "難易度：" + s.d.name;
   show("end");
