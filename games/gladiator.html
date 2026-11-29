@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>コロッセウムの剣闘士</title>
+<meta name="description" content="3Dのコロッセウムで、剣闘士・ライオン・チャンピオンとたたかうミニゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* Layout: 砂色の背景。スタート画面（遊び方＋難易度）→ 3Dの闘技場（HUDとタッチ操作をその上に重ねる）。 */
+:root {
+  --bg: #FBE7C6;
+  --dot: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #2B2545;
+  --muted: #625C7E;
+  --line: #2B2545;
+  --soft: #F7F2EA;
+  --c1: #FF6F91;
+  --c2: #FFC23D;
+  --c3: #3FCDA0;
+  --c4: #5BA8FF;
+  --c5: #B48CFF;
+  --hp: #3FCDA0;
+  --ehp: #FF5C5C;
+  --st: #FFC23D;
+  --display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --emoji: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+  color: var(--ink); font-family: var(--display); font-weight: 500; font-size: 16px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.topnav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; font-weight: 700; }
+.topnav a { color: var(--ink); text-decoration: none; background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 2px 14px; box-shadow: 2px 2px 0 var(--line); }
+
+header.mast { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.pre { font-weight: 800; font-size: 15px; letter-spacing: 0.08em; background: var(--ink); color: var(--bg); padding: 2px 14px; border-radius: 999px; }
+.mast h1 { margin: 0; font-weight: 800; font-size: clamp(30px, 8.5vw, 52px); line-height: 1.25; word-break: auto-phrase; }
+.mast h1 span { display: inline-block; color: var(--ch); -webkit-text-stroke: 1.5px var(--line); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--line); }
+.mast h1 span:nth-child(4n+1) { --ch: var(--c1); transform: rotate(-4deg); }
+.mast h1 span:nth-child(4n+2) { --ch: var(--c2); transform: translateY(-3px) rotate(3deg); }
+.mast h1 span:nth-child(4n+3) { --ch: var(--c4); transform: rotate(-2deg); }
+.mast h1 span:nth-child(4n+4) { --ch: var(--c3); transform: translateY(2px) rotate(4deg); }
+.sub { margin: 0; color: var(--muted); font-size: 14px; }
+
+.card { background: var(--surface); border: 3px solid var(--line); border-radius: 22px; box-shadow: 6px 6px 0 var(--line); padding: 20px clamp(14px, 4vw, 28px); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tag { align-self: flex-start; font-weight: 800; font-size: 13px; background: var(--c2); border: 2px solid var(--line); padding: 1px 12px; border-radius: 999px; }
+.howto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 640px) { .howto { grid-template-columns: 1fr; } }
+.howto div { background: var(--soft); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.howto b { font-size: 17px; }
+.howto b i { font-style: normal; font-family: var(--emoji); margin-right: 6px; }
+.howto small { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.keys { font-size: 13px; color: var(--muted); margin: 0; }
+.keys kbd { font-family: inherit; font-weight: 800; background: var(--soft); border: 2px solid var(--line); border-radius: 6px; padding: 0 6px; color: var(--ink); }
+.rounds { margin: 0; padding-left: 1.3em; }
+
+.diff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 560px) { .diff { grid-template-columns: 1fr; } }
+.dbtn {
+  font: inherit; color: var(--ink); cursor: pointer; text-align: center;
+  background: var(--surface); border: 3px solid var(--line); border-radius: 18px; box-shadow: 4px 4px 0 var(--line);
+  padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: transform .1s, box-shadow .1s;
+}
+.dbtn b { font-size: 20px; font-weight: 800; background: var(--cc); border: 2px solid var(--line); border-radius: 999px; padding: 0 16px; }
+.dbtn small { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.dbtn em { font-style: normal; font-size: 12px; font-weight: 800; min-height: 1.5em; }
+.dbtn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.dbtn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.dbtn:focus-visible { outline: 3px solid var(--c4); outline-offset: 3px; }
+.dbtn:disabled { opacity: .5; cursor: wait; }
+.loading { margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+/* 3D 画面 */
+.stage-card { padding: 10px; }
+.stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 78vh; border: 3px solid var(--line); border-radius: 16px; overflow: hidden;
+  background: #9FD8FF; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+@media (max-width: 640px) { .stage { aspect-ratio: 3 / 4; } }
+.stage canvas { display: block; width: 100% !important; height: 100% !important; }
+
+.hud { position: absolute; inset: 8px 8px auto 8px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: start; pointer-events: none; }
+.who { background: rgba(255, 255, 255, .92); border: 2px solid var(--line); border-radius: 12px; padding: 4px 8px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.who .nm { font-size: 13px; font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar { height: 12px; background: #EEE8F5; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+.bar.thin { height: 8px; }
+.bar > i { display: block; height: 100%; width: 100%; border-radius: 999px; transition: width .15s; }
+#p-hp { background: var(--hp); }
+#p-st { background: var(--st); }
+#e-hp { background: var(--ehp); }
+.mid { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.round { font-weight: 800; font-size: 13px; background: var(--ink); color: #FFF; border-radius: 999px; padding: 0 12px; white-space: nowrap; }
+.crowd { background: rgba(255, 255, 255, .92); border: 2px solid var(--line); border-radius: 999px; padding: 0 10px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.crowd .bar { width: 70px; height: 8px; }
+#crowd-bar { background: linear-gradient(90deg, var(--c2), var(--c1)); }
+.e-side { text-align: right; }
+
+.pops { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pop { position: absolute; transform: translate(-50%, -50%); font-weight: 800; font-size: clamp(14px, 3vw, 22px); color: var(--c); -webkit-text-stroke: 4px #FFF; paint-order: stroke fill; white-space: nowrap; animation: rise .9s ease-out forwards; }
+@keyframes rise { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -48px; } }
+
+.panel {
+  position: absolute; inset: 0; display: grid; place-items: center; background: rgba(43, 37, 69, .45); padding: 12px;
+}
+.panel .box {
+  width: min(560px, 100%); max-height: 100%; overflow: auto; background: var(--surface); border: 3px solid var(--line); border-radius: 20px; box-shadow: 6px 6px 0 var(--line);
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center;
+}
+.panel .big { font-family: var(--emoji); font-size: 56px; line-height: 1.1; }
+.panel h2 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.35; word-break: auto-phrase; }
+.panel .chip { font-weight: 800; font-size: 13px; background: var(--c2); border: 2px solid var(--line); border-radius: 999px; padding: 0 12px; }
+.panel p { margin: 0; }
+.fact { text-align: left; align-self: stretch; background: #FFF6D6; border: 2px dashed var(--line); border-radius: 14px; padding: 8px 12px; font-size: 14px; }
+.fact b { display: inline-block; font-size: 12px; background: var(--c2); border: 2px solid var(--line); border-radius: 999px; padding: 0 10px; margin-right: 6px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font: inherit; font-weight: 800; font-size: 17px; cursor: pointer; text-decoration: none; color: var(--ink);
+  background: var(--c1); border: 3px solid var(--line); border-radius: 999px; box-shadow: 4px 4px 0 var(--line); padding: 8px 28px;
+  transition: transform .1s, box-shadow .1s;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--line); }
+.btn:focus-visible { outline: 3px solid var(--c4); outline-offset: 3px; }
+.btn.sub { background: var(--surface); }
+
+/* タッチ操作 */
+.touch { position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none; }
+.joy { position: absolute; left: 4%; bottom: 8%; width: min(34vw, 150px); aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .35); border: 3px solid rgba(43, 37, 69, .6); pointer-events: auto; touch-action: none; }
+.joy .knob { position: absolute; left: 50%; top: 50%; width: 42%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .9); border: 3px solid var(--line); transform: translate(-50%, -50%); }
+.tbtns { position: absolute; right: 3%; bottom: 6%; display: grid; grid-template-columns: auto auto; gap: 10px; align-items: end; pointer-events: auto; }
+.tb { font: inherit; font-weight: 800; color: var(--ink); border: 3px solid var(--line); border-radius: 50%; box-shadow: 3px 3px 0 var(--line); display: grid; place-items: center; touch-action: none; -webkit-tap-highlight-color: transparent; line-height: 1.1; text-align: center; }
+.tb i { font-style: normal; font-family: var(--emoji); display: block; font-size: 1.4em; }
+.tb.atk { grid-row: span 2; width: min(24vw, 96px); height: min(24vw, 96px); background: var(--c1); font-size: 14px; }
+.tb.grd, .tb.ddg { width: min(17vw, 68px); height: min(17vw, 68px); font-size: 11px; }
+.tb.grd { background: var(--c4); }
+.tb.ddg { background: var(--c3); }
+.tb.on { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); filter: brightness(1.1); }
+.keyhint { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
+.keyhint kbd { font-family: inherit; font-weight: 800; background: var(--soft); border: 2px solid var(--line); border-radius: 6px; padding: 0 6px; color: var(--ink); }
+footer { text-align: center; color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a href="../">← メニューへ</a><a href="../history/colosseum.html">コロッセウムのお話を読む</a></nav>
+
+  <header class="mast">
+    <span class="pre">3Dミニゲーム</span>
+    <h1 aria-label="コロッセウムの剣闘士"><span>コ</span><span>ロ</span><span>ッ</span><span>セ</span><span>ウ</span><span>ム</span><span>の</span><span>剣</span><span>闘</span><span>士</span></h1>
+    <p class="sub">5万人の観客の前で、3つの試合を勝ちぬけ！</p>
+  </header>
+
+  <!-- スタート -->
+  <section class="card" id="screen-start">
+    <span class="tag">あそびかた</span>
+    <div class="howto">
+      <div><b><i>⚔️</i>こうげき</b><small>剣をふる。敵が「❗」を出しているときに当てると「カウンター」で大ダメージ！</small></div>
+      <div><b><i>🛡️</i>ガード</b><small>おしている間、盾で守る。ダメージが大きくへるけど、スタミナを使う。</small></div>
+      <div><b><i>💨</i>かいひ</b><small>すばやく横っとび。こうげきの瞬間にかわすと観客が大もりあがり！</small></div>
+    </div>
+    <p class="keys">パソコン：<kbd>W A S D</kbd> か <kbd>↑←↓→</kbd> で移動、<kbd>J</kbd> こうげき、<kbd>K</kbd> ガード（おしっぱなし）、<kbd>スペース</kbd> かいひ。スマホ：画面のスティックとボタン。</p>
+    <ol class="rounds">
+      <li>見習い剣闘士</li>
+      <li>ライオン（とびかかってくる！）</li>
+      <li>チャンピオン剣闘士（2れんぞくこうげき）</li>
+    </ol>
+    <span class="tag">難易度をえらんで入場！</span>
+    <div class="diff">
+      <button type="button" class="dbtn" data-d="easy" style="--cc:var(--c3)" disabled><b>やさしい</b><small>敵のこうげきがおそくて弱い</small><em id="best-easy"></em></button>
+      <button type="button" class="dbtn" data-d="normal" style="--cc:var(--c2)" disabled><b>ふつう</b><small>ちょうどいい手ごたえ</small><em id="best-normal"></em></button>
+      <button type="button" class="dbtn" data-d="hard" style="--cc:var(--c1)" disabled><b>むずかしい</b><small>敵が速くて強い。回復も少ない！</small><em id="best-hard"></em></button>
+    </div>
+    <p class="loading" id="loading">3Dの準備中…</p>
+  </section>
+
+  <!-- 3D -->
+  <section class="card stage-card" id="screen-game" hidden>
+    <div class="stage" id="stage">
+      <div class="hud">
+        <div class="who"><span class="nm">🛡️ あなた</span><div class="bar"><i id="p-hp"></i></div><div class="bar thin"><i id="p-st"></i></div></div>
+        <div class="mid"><span class="round" id="round-chip">ROUND 1</span><span class="crowd">観客<div class="bar"><i id="crowd-bar"></i></div></span></div>
+        <div class="who e-side"><span class="nm" id="e-name">敵</span><div class="bar"><i id="e-hp"></i></div></div>
+      </div>
+      <div class="pops" id="pops"></div>
+      <div class="touch" id="touch" hidden>
+        <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+        <div class="tbtns">
+          <button type="button" class="tb grd" id="tb-guard"><i>🛡️</i>ガード</button>
+          <button type="button" class="tb atk" id="tb-atk"><i>⚔️</i>こうげき</button>
+          <button type="button" class="tb ddg" id="tb-dodge"><i>💨</i>かいひ</button>
+        </div>
+      </div>
+      <div class="panel" id="panel" hidden><div class="box" id="panel-box"></div></div>
+    </div>
+    <p class="keyhint" id="keyhint"><kbd>WASD</kbd> 移動 ／ <kbd>J</kbd> こうげき ／ <kbd>K</kbd> ガード ／ <kbd>スペース</kbd> かいひ</p>
+  </section>
+
+  <footer>試合のようすは、古代の記録や遺跡からわかっていることをもとにしています。親指のサインの向きなど、くわしくわかっていないこともあります。</footer>
+</div>
+
+<script>
+  // 3Dライブラリが読めなかったときの案内
+  setTimeout(function () {
+    if (!window.__gladiatorReady) {
+      var el = document.getElementById("loading");
+      el.textContent = "3Dの読みこみに失敗しました。通信環境を確認して、ページを再読み込みしてください。";
+    }
+  }, 9000);
+</script>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const $ = (id) => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const DIFFS = {
+  easy:   { name: "やさしい",   edmg: .55, ewind: 1.35, ehp: .8,  regen: 1.3, heal: 60 },
+  normal: { name: "ふつう",     edmg: 1,   ewind: 1,    ehp: 1,   regen: 1,   heal: 40 },
+  hard:   { name: "むずかしい", edmg: 1.5, ewind: .72,  ehp: 1.3, regen: .8,  heal: 25 },
+};
+const ROUNDS = [
+  { type: "glad", name: "見習い剣闘士", icon: "🧑", tunic: 0x5BA8FF, crest: 0xFFC23D, hp: 60, dmg: 12, speed: 2.6, wind: .8, rec: .9, range: 2.1, cd: 1.4, combo: 1,
+    fact: "剣闘士の多くは、どれいや戦争でつかまった人たち。養成所（ルドゥス）で、毎日きびしい訓練をうけていたよ。" },
+  { type: "lion", name: "ライオン", icon: "🦁", hp: 70, dmg: 16, speed: 3.6, wind: .85, rec: 1.2, range: 1.9, cd: 1.7,
+    fact: "動物とのたたかいは、朝のプログラム。アフリカからライオンやヒョウ、ゾウまで船で運ばれてきたんだ。" },
+  { type: "glad", name: "チャンピオン剣闘士", icon: "🏆", tunic: 0xE8455F, crest: 0xFFFFFF, hp: 110, dmg: 15, speed: 3.1, wind: .58, rec: .75, range: 2.2, cd: 1.05, combo: 2,
+    fact: "人気の剣闘士は、今のスター選手のよう。ポンペイのかべには、剣闘士ケラドゥスを応援する落書きが残っているよ。" },
+];
+const BEST_KEY = "gladiator-best";
+
+// ---------- 3D の土台 ----------
+const stage = $("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9FD8FF);
+scene.fog = new THREE.Fog(0x9FD8FF, 50, 110);
+const camera = new THREE.PerspectiveCamera(50, 16 / 10, 0.1, 300);
+
+scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD9B98A, 1.0));
+const sun = new THREE.DirectionalLight(0xFFFFFF, 1.7);
+sun.position.set(12, 24, 10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 70 });
+scene.add(sun);
+
+const lam = (color, extra) => new THREE.MeshLambertMaterial(Object.assign({ color }, extra || {}));
+function mesh(geo, color, shadow = true) {
+  const m = new THREE.Mesh(geo, lam(color));
+  m.castShadow = shadow; m.receiveShadow = true;
+  return m;
+}
+const box = (w, h, d, c) => mesh(new THREE.BoxGeometry(w, h, d), c);
+
+// ---------- 闘技場 ----------
+const ARENA_R = 16, MOVE_R = 14.6;
+function buildArena() {
+  const floor = mesh(new THREE.CircleGeometry(ARENA_R, 72), 0xEBD29E, false);
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+  for (const r of [5, 10]) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + .12, 72), lam(0xD8BA82));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = .01; scene.add(ring);
+  }
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(ARENA_R + .3, ARENA_R + .3, 2.6, 72, 1, true), lam(0xD9C7A3, { side: THREE.DoubleSide }));
+  wall.position.y = 1.3; wall.receiveShadow = true; scene.add(wall);
+  const rim = new THREE.Mesh(new THREE.RingGeometry(ARENA_R + .3, ARENA_R + 1.3, 72), lam(0xC7AE84, { side: THREE.DoubleSide }));
+  rim.rotation.x = -Math.PI / 2; rim.position.y = 2.6; scene.add(rim);
+  // 赤い垂れ幕
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2;
+    const b = box(1.4, 1.2, .06, i % 2 ? 0xE8455F : 0xFFC23D);
+    b.position.set(Math.sin(a) * (ARENA_R + .25), 1.8, Math.cos(a) * (ARENA_R + .25));
+    b.lookAt(0, 1.8, 0); b.castShadow = false;
+    scene.add(b);
+  }
+  // 観客席（段々）
+  const tiers = [];
+  for (let i = 0; i < 6; i++) {
+    const r = ARENA_R + 1.3 + i * 1.7, y = 2.6 + i * 1.15;
+    const step = new THREE.Mesh(new THREE.RingGeometry(r, r + 1.7, 72), lam(i % 2 ? 0xE6D8BD : 0xD6C4A0, { side: THREE.DoubleSide }));
+    step.rotation.x = -Math.PI / 2; step.position.y = y + 1.15; scene.add(step);
+    const riser = new THREE.Mesh(new THREE.CylinderGeometry(r + 1.7, r + 1.7, 1.15, 72, 1, true), lam(0xCDB58C, { side: THREE.DoubleSide }));
+    riser.position.y = y + 1.15 / 2 + 1.15; scene.add(riser);
+    tiers.push({ r: r + .85, y: y + 1.15 });
+  }
+  // 外壁とアーチ
+  const outerR = ARENA_R + 1.3 + 6 * 1.7;
+  const outer = new THREE.Mesh(new THREE.CylinderGeometry(outerR, outerR, 6, 72, 1, true), lam(0xCFB98F, { side: THREE.DoubleSide }));
+  outer.position.y = 2.6 + 6 * 1.15 + 3; scene.add(outer);
+  const archGeo = new THREE.BoxGeometry(1.1, 2.4, .1);
+  const arches = new THREE.InstancedMesh(archGeo, lam(0x8C7558), 40);
+  const dm = new THREE.Object3D();
+  for (let i = 0; i < 40; i++) {
+    const a = i / 40 * Math.PI * 2;
+    dm.position.set(Math.sin(a) * (outerR - .06), 2.6 + 6 * 1.15 + 3, Math.cos(a) * (outerR - .06));
+    dm.lookAt(0, dm.position.y, 0); dm.updateMatrix(); arches.setMatrixAt(i, dm.matrix);
+  }
+  scene.add(arches);
+  // 皇帝の席（北側）
+  const pv = new THREE.Group();
+  const base = box(5, 1.6, 2, 0x6B3FA0); base.position.y = .8; pv.add(base);
+  const roof = box(5.6, .3, 2.6, 0xFFC23D); roof.position.y = 3.4; pv.add(roof);
+  for (const x of [-2.5, 2.5]) { const col = box(.3, 1.8, .3, 0xFFFFFF); col.position.set(x, 2.5, .9); pv.add(col); }
+  pv.position.set(0, 2.6, -(ARENA_R + 2.2));
+  scene.add(pv);
+  return tiers;
+}
+const tiers = buildArena();
+
+// 観客（インスタンスで大量に）
+const crowdBase = [];
+const crowdBody = new THREE.InstancedMesh(new THREE.BoxGeometry(.5, .65, .4), new THREE.MeshLambertMaterial(), 1400);
+const crowdHead = new THREE.InstancedMesh(new THREE.BoxGeometry(.34, .34, .34), new THREE.MeshLambertMaterial(), 1400);
+{
+  const togas = [0xFFFFFF, 0xF2F2F2, 0xE8455F, 0x5BA8FF, 0xFFC23D, 0x3FCDA0, 0xB48CFF, 0xFF9F6B];
+  const skins = [0xF1C27D, 0xE0AC69, 0xC68642, 0x8D5524, 0xFFDBAC];
+  let n = 0;
+  for (const t of tiers) {
+    const count = Math.floor((Math.PI * 2 * t.r) / .82);
+    for (let i = 0; i < count && n < 1400; i++) {
+      const a = (i + Math.random() * .3) / count * Math.PI * 2;
+      if (Math.abs(angDiff(a, Math.PI)) < .17 && t.y < 6) continue; // 皇帝席の前はあける
+      crowdBase.push({ x: Math.sin(a) * t.r, z: Math.cos(a) * t.r, y: t.y, a, ph: Math.random() * 6.28 });
+      crowdBody.setColorAt(n, new THREE.Color(togas[(Math.random() * togas.length) | 0]));
+      crowdHead.setColorAt(n, new THREE.Color(skins[(Math.random() * skins.length) | 0]));
+      n++;
+    }
+  }
+  crowdBody.count = crowdHead.count = n;
+  scene.add(crowdBody, crowdHead);
+}
+const dummy = new THREE.Object3D();
+function updateCrowd(t, hype) {
+  const amp = .04 + hype / 100 * .45;
+  for (let i = 0; i < crowdBase.length; i++) {
+    const c = crowdBase[i];
+    const j = Math.max(0, Math.sin(t * (5 + hype / 20) + c.ph)) * amp;
+    dummy.position.set(c.x, c.y + .33 + j, c.z);
+    dummy.rotation.set(0, c.a + Math.PI, 0);
+    dummy.updateMatrix(); crowdBody.setMatrixAt(i, dummy.matrix);
+    dummy.position.y = c.y + .83 + j;
+    dummy.updateMatrix(); crowdHead.setMatrixAt(i, dummy.matrix);
+  }
+  crowdBody.instanceMatrix.needsUpdate = true;
+  crowdHead.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- キャラクター ----------
+function makeGladiator(tunic, crest, shieldColor) {
+  const g = new THREE.Group();
+  const mats = [];
+  const add = (m, parent = g) => { parent.add(m); mats.push(m.material); return m; };
+  const skin = 0xF1C27D, metal = 0xC9CED6;
+  for (const x of [-.17, .17]) {
+    const leg = add(box(.22, .8, .24, skin)); leg.position.set(x, .4, 0);
+    const gr = add(box(.26, .42, .28, metal)); gr.position.set(x, .26, .02);
+  }
+  const skirt = add(box(.76, .32, .48, tunic)); skirt.position.y = .76;
+  const belt = add(box(.74, .14, .46, 0x8C5A2B)); belt.position.y = .95;
+  const torso = add(box(.7, .72, .42, tunic)); torso.position.y = 1.36;
+  const head = add(mesh(new THREE.SphereGeometry(.25, 14, 10), skin)); head.position.y = 1.95;
+  const helm = add(mesh(new THREE.CylinderGeometry(.28, .3, .3, 14), metal)); helm.position.y = 2.06;
+  const brim = add(mesh(new THREE.CylinderGeometry(.38, .38, .05, 14), metal)); brim.position.y = 1.93;
+  const cr = add(box(.09, .24, .62, crest)); cr.position.y = 2.32;
+  // 右腕＋剣（肩を中心にふる）
+  const rArm = new THREE.Group(); rArm.position.set(.47, 1.62, 0); g.add(rArm);
+  const arm = add(box(.18, .6, .18, skin), rArm); arm.position.y = -.3;
+  const sword = new THREE.Group(); sword.position.set(0, -.58, .05); rArm.add(sword);
+  const hilt = add(box(.28, .06, .08, 0xFFC23D), sword);
+  const blade = add(box(.08, .06, .95, 0xE3EAF2), sword); blade.position.z = .5;
+  hilt.position.z = .02;
+  // 左腕＋盾
+  const lArm = new THREE.Group(); lArm.position.set(-.47, 1.55, 0); g.add(lArm);
+  const larm = add(box(.18, .55, .18, skin), lArm); larm.position.y = -.27;
+  const shield = add(box(.78, 1.05, .12, shieldColor || 0xC0392B), lArm); shield.position.set(-.05, -.35, .32);
+  const boss = add(mesh(new THREE.SphereGeometry(.12, 10, 8), 0xFFC23D), lArm); boss.position.set(-.05, -.35, .4);
+  rArm.rotation.x = -.4;
+  return { g, rArm, lArm, mats, kind: "glad" };
+}
+function makeLion() {
+  const g = new THREE.Group();
+  const mats = [];
+  const add = (m, parent = g) => { parent.add(m); mats.push(m.material); return m; };
+  const fur = 0xE0A65A, mane = 0x9A5A22;
+  const body = add(box(.95, .8, 1.9, fur)); body.position.set(0, .95, -.1);
+  const legs = [];
+  for (const [x, z] of [[-.3, .6], [.3, .6], [-.3, -.75], [.3, -.75]]) { const l = add(box(.24, .7, .26, fur)); l.position.set(x, .35, z); legs.push(l); }
+  const mn = add(box(1.3, 1.25, .7, mane)); mn.position.set(0, 1.25, .85);
+  const hd = add(box(.66, .62, .6, fur)); hd.position.set(0, 1.18, 1.2);
+  const nose = add(box(.24, .16, .14, 0x5A3A24)); nose.position.set(0, 1.1, 1.52);
+  for (const x of [-.18, .18]) { const e = add(box(.1, .1, .05, 0x2B2545)); e.position.set(x, 1.32, 1.51); }
+  for (const x of [-.26, .26]) { const ear = add(box(.16, .16, .1, fur)); ear.position.set(x, 1.55, 1.05); }
+  const tail = add(box(.08, .08, .9, fur)); tail.position.set(0, 1.1, -1.4); tail.rotation.x = .5;
+  const tip = add(box(.18, .18, .2, mane)); tip.position.set(0, .85, -1.82);
+  return { g, mats, legs, kind: "lion", rArm: null };
+}
+// 足もとの輪
+function footRing(color) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(.75, .95, 32), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .85 }));
+  m.rotation.x = -Math.PI / 2; m.position.y = .02;
+  return m;
+}
+// 「❗」マーク
+function makeAlert() {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const x = c.getContext("2d");
+  x.fillStyle = "#FF4D4D"; x.beginPath(); x.arc(64, 64, 56, 0, Math.PI * 2); x.fill();
+  x.lineWidth = 8; x.strokeStyle = "#2B2545"; x.stroke();
+  x.fillStyle = "#FFFFFF"; x.font = "bold 92px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("!", 64, 70);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  sp.scale.set(1.1, 1.1, 1); sp.visible = false; sp.renderOrder = 10;
+  return sp;
+}
+
+const player = makeGladiator(0xF4F4F4, 0xE8455F, 0xC0392B);
+scene.add(player.g);
+const pRing = footRing(0xFFC23D); scene.add(pRing);
+
+let enemyModel = null;
+const eRing = footRing(0xFF4D4D); scene.add(eRing);
+const alert = makeAlert(); scene.add(alert);
+
+// ---------- ゲームの状態 ----------
+const P = { pos: new THREE.Vector3(), face: Math.PI, hp: 100, st: 100, atk: 0, atkHit: false, dodge: 0, dodgeDir: new THREE.Vector3(), guard: false, hurt: 0, inv: 0 };
+let E = null, D = DIFFS.normal, diffKey = "normal", roundIdx = 0, hype = 30, mode = "title", time = 0, shake = 0, downT = 0;
+
+function setEnemy(def) {
+  if (enemyModel) scene.remove(enemyModel.g);
+  enemyModel = def.type === "lion" ? makeLion() : makeGladiator(def.tunic, def.crest, 0x2F6FB8);
+  scene.add(enemyModel.g);
+  E = { def, pos: new THREE.Vector3(0, 0, -5), face: 0, hp: def.hp * D.ehp, max: def.hp * D.ehp, state: "approach", t: 0, cd: 1.2, combo: 0, hitDone: false, dir: new THREE.Vector3(), circle: Math.random() < .5 ? 1 : -1, anim: 0 };
+}
+
+// ---------- 入力 ----------
+const keys = new Set();
+const input = { mx: 0, mz: 0, atk: false, dodge: false, guard: false };
+window.addEventListener("keydown", (e) => {
+  if (mode === "title") return;
+  const k = e.key.toLowerCase();
+  if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
+  if (e.repeat) return;
+  keys.add(k);
+  if (k === "j" || k === "z") input.atk = true;
+  if (k === " " || k === "l" || k === "c") input.dodge = true;
+  if (mode !== "fight" && (k === "enter")) { const b = document.querySelector("#panel-box .btn"); if (b) b.click(); }
+});
+window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+window.addEventListener("blur", () => { keys.clear(); input.guard = false; joy.x = joy.y = 0; });
+
+const joy = { id: null, x: 0, y: 0 };
+const joyEl = $("joy"), knob = $("knob");
+joyEl.addEventListener("pointerdown", (e) => { joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); moveJoy(e); });
+joyEl.addEventListener("pointermove", (e) => { if (e.pointerId === joy.id) moveJoy(e); });
+const endJoy = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; knob.style.left = "50%"; knob.style.top = "50%"; };
+joyEl.addEventListener("pointerup", endJoy); joyEl.addEventListener("pointercancel", endJoy);
+function moveJoy(e) {
+  const r = joyEl.getBoundingClientRect();
+  let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+  const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+  joy.x = x; joy.y = y;
+  knob.style.left = (50 + x * 32) + "%"; knob.style.top = (50 + y * 32) + "%";
+}
+function holdBtn(id, on, off) {
+  const el = $(id);
+  el.addEventListener("pointerdown", (e) => { e.preventDefault(); el.classList.add("on"); el.setPointerCapture(e.pointerId); on(); });
+  const up = () => { el.classList.remove("on"); if (off) off(); };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+holdBtn("tb-atk", () => { input.atk = true; });
+holdBtn("tb-dodge", () => { input.dodge = true; });
+holdBtn("tb-guard", () => { input.guard = true; }, () => { input.guard = false; });
+const touchDevice = matchMedia("(pointer: coarse)").matches;
+$("touch").hidden = !touchDevice;
+$("keyhint").hidden = touchDevice;
+
+// ---------- 表示 ----------
+function pop(v3, text, color) {
+  const v = v3.clone(); v.y += 2.6; v.project(camera);
+  const el = document.createElement("div");
+  el.className = "pop"; el.textContent = text; el.style.setProperty("--c", color || "#E8455F");
+  el.style.left = ((v.x + 1) / 2 * 100) + "%"; el.style.top = ((-v.y + 1) / 2 * 100) + "%";
+  $("pops").appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+function renderHud() {
+  $("p-hp").style.width = clamp(P.hp, 0, 100) + "%";
+  $("p-st").style.width = clamp(P.st, 0, 100) + "%";
+  $("e-hp").style.width = E ? clamp(E.hp / E.max * 100, 0, 100) + "%" : "0%";
+  $("crowd-bar").style.width = hype + "%";
+}
+function addHype(n) { hype = clamp(hype + n, 0, 100); }
+function flash(model, on, color) {
+  for (const m of model.mats) { m.emissive.setHex(on ? (color || 0xFF2020) : 0x000000); m.emissiveIntensity = on ? .55 : 0; }
+}
+
+// ---------- 戦闘 ----------
+const tmp = new THREE.Vector3();
+function facingTo(from, to) { return Math.atan2(to.x - from.x, to.z - from.z); }
+
+function hitEnemy() {
+  let dmg = rand(12, 16);
+  let label = null, hc = "#FF9F1C";
+  if (E.state === "wind" || E.state === "lungeWind") {
+    dmg *= 1.4; label = "カウンター！"; addHype(14);
+    if (E.def.type !== "lion" || E.state === "lungeWind") { E.state = "stagger"; E.t = .5; alert.visible = false; flash(enemyModel, false); }
+  } else if (E.state === "recover" || E.state === "stagger") { addHype(7); }
+  else addHype(5);
+  dmg = Math.round(dmg);
+  E.hp -= dmg;
+  tmp.subVectors(E.pos, P.pos).setY(0).normalize().multiplyScalar(.6);
+  E.pos.add(tmp);
+  pop(E.pos, (label ? label + " " : "") + "-" + dmg, hc);
+  if (E.hp <= 0) { E.hp = 0; E.state = "down"; E.t = 0; downT = 1.6; alert.visible = false; flash(enemyModel, false); addHype(15); }
+}
+
+function hitPlayer(base) {
+  if (P.dodge > 0 || P.inv > 0) {
+    if (P.dodge > 0) { pop(P.pos, "かわした！", "#17A673"); addHype(10); }
+    return;
+  }
+  let dmg = base * D.edmg;
+  const facing = Math.abs(angDiff(P.face, facingTo(P.pos, E.pos))) < 1.4;
+  if (P.guard && facing) {
+    P.st -= 22;
+    if (P.st < 0) { P.st = 0; dmg *= .6; pop(P.pos, "ガードがくずれた！", "#E8455F"); }
+    else { dmg *= .18; pop(P.pos, "ガード！", "#2F6FB8"); addHype(2); }
+  }
+  dmg = Math.round(dmg);
+  if (dmg > 0) { P.hp -= dmg; P.hurt = .3; P.inv = .45; shake = .25; pop(P.pos, "-" + dmg, "#E8455F"); addHype(-3); }
+  if (P.hp <= 0) { P.hp = 0; mode = "lost"; setTimeout(showLose, 900); }
+}
+
+function updatePlayer(dt) {
+  let mx = joy.x, mz = joy.y;
+  if (keys.has("a") || keys.has("arrowleft")) mx -= 1;
+  if (keys.has("d") || keys.has("arrowright")) mx += 1;
+  if (keys.has("w") || keys.has("arrowup")) mz -= 1;
+  if (keys.has("s") || keys.has("arrowdown")) mz += 1;
+  const ml = Math.hypot(mx, mz);
+  if (ml > 1) { mx /= ml; mz /= ml; }
+  const moving = ml > .15;
+  const guardHeld = input.guard || keys.has("k") || keys.has("x");
+
+  // かいひ
+  if (input.dodge && P.dodge <= 0 && P.atk <= 0 && P.st >= 22) {
+    if (moving) P.dodgeDir.set(mx, 0, mz).normalize();
+    else P.dodgeDir.subVectors(P.pos, E.pos).setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2 * (Math.random() < .5 ? 1 : -1));
+    P.dodge = .3; P.inv = .34; P.st -= 25;
+  }
+  // こうげき
+  if (input.atk && P.atk <= 0 && P.dodge <= 0 && P.st >= 12) {
+    P.atk = .42; P.atkHit = false; P.st -= 16;
+    if (E && E.state !== "down" && P.pos.distanceTo(E.pos) < 5) P.face = facingTo(P.pos, E.pos);
+  }
+  input.atk = false; input.dodge = false;
+  P.guard = guardHeld && P.atk <= 0 && P.dodge <= 0 && P.st > 0;
+
+  if (P.dodge > 0) {
+    P.dodge -= dt;
+    P.pos.addScaledVector(P.dodgeDir, 13 * dt);
+  } else {
+    const sp = P.atk > 0 ? 1.2 : P.guard ? 2.4 : 5.6;
+    P.pos.x += mx * sp * dt; P.pos.z += mz * sp * dt;
+    if (P.atk <= 0) {
+      if (P.guard || !moving) P.face += angDiff(facingTo(P.pos, E.pos), P.face) * Math.min(1, dt * 10);
+      else P.face += angDiff(Math.atan2(mx, mz), P.face) * Math.min(1, dt * 14);
+    }
+  }
+  // こうげきの当たり判定
+  if (P.atk > 0) {
+    const el = .42 - P.atk;
+    if (!P.atkHit && el > .13 && el < .28 && E.state !== "down") {
+      const d = P.pos.distanceTo(E.pos);
+      const ang = Math.abs(angDiff(P.face, facingTo(P.pos, E.pos)));
+      if (d < 2.6 + (E.def.type === "lion" ? .3 : 0) && ang < 1.3) { P.atkHit = true; hitEnemy(); }
+    }
+    P.atk -= dt;
+  }
+  // スタミナ
+  if (P.atk <= 0 && P.dodge <= 0) P.st = Math.min(100, P.st + (P.guard ? 6 : 30 * D.regen) * dt);
+  P.inv = Math.max(0, P.inv - dt); P.hurt = Math.max(0, P.hurt - dt);
+  // 場外に出ない
+  const r = Math.hypot(P.pos.x, P.pos.z);
+  if (r > MOVE_R) P.pos.multiplyScalar(MOVE_R / r);
+}
+
+function updateEnemy(dt) {
+  const def = E.def;
+  const dist = E.pos.distanceTo(P.pos);
+  const toP = facingTo(E.pos, P.pos);
+  E.cd -= dt;
+  E.anim += dt;
+  switch (E.state) {
+    case "approach": {
+      E.face += angDiff(toP, E.face) * Math.min(1, dt * 8);
+      if (def.type === "lion") {
+        // まわりこみながら近づく
+        tmp.subVectors(P.pos, E.pos).setY(0).normalize();
+        const side = new THREE.Vector3(-tmp.z, 0, tmp.x).multiplyScalar(E.circle);
+        const want = dist > 5.5 ? 1 : dist < 3.5 ? -.6 : 0;
+        E.pos.addScaledVector(tmp, want * def.speed * dt).addScaledVector(side, def.speed * .7 * dt);
+        if (E.cd <= 0 && dist < 8) { E.state = "lungeWind"; E.t = def.wind * D.ewind; alert.visible = true; flash(enemyModel, true); }
+        if (Math.random() < dt * .3) E.circle *= -1;
+      } else {
+        if (dist > def.range * .9) { tmp.subVectors(P.pos, E.pos).setY(0).normalize(); E.pos.addScaledVector(tmp, def.speed * dt); }
+        if (E.cd <= 0 && dist < def.range + .6) { E.state = "wind"; E.t = def.wind * D.ewind; E.combo = def.combo; alert.visible = true; flash(enemyModel, true); }
+      }
+      break;
+    }
+    case "wind":
+      E.face += angDiff(toP, E.face) * Math.min(1, dt * 6);
+      E.t -= dt;
+      if (E.t <= 0) { E.state = "strike"; E.t = .22; E.hitDone = false; alert.visible = false; flash(enemyModel, false); }
+      break;
+    case "strike":
+      E.t -= dt;
+      if (!E.hitDone && E.t < .14) {
+        E.hitDone = true;
+        if (dist < def.range + .45 && Math.abs(angDiff(E.face, toP)) < 1.2) hitPlayer(def.dmg);
+        else if (P.dodge > 0 && dist < def.range + 1.2) { pop(P.pos, "かわした！", "#17A673"); addHype(10); }
+      }
+      if (E.t <= 0) {
+        E.combo -= 1;
+        if (E.combo > 0) { E.state = "wind"; E.t = .32 * D.ewind; alert.visible = true; flash(enemyModel, true); }
+        else { E.state = "recover"; E.t = def.rec; E.cd = def.cd * rand(.8, 1.3); }
+      }
+      break;
+    case "lungeWind":
+      E.face += angDiff(toP, E.face) * Math.min(1, dt * 6);
+      E.t -= dt;
+      if (E.t <= 0) {
+        E.state = "lunge"; E.t = .42; E.hitDone = false; alert.visible = false; flash(enemyModel, false);
+        E.dir.subVectors(P.pos, E.pos).setY(0).normalize();
+      }
+      break;
+    case "lunge":
+      E.t -= dt;
+      E.pos.addScaledVector(E.dir, 14 * dt);
+      if (!E.hitDone && dist < 1.7) { E.hitDone = true; hitPlayer(def.dmg); }
+      if (E.t <= 0) {
+        if (!E.hitDone && P.dodge > 0) {}
+        E.state = "recover"; E.t = def.rec; E.cd = def.cd * rand(.8, 1.3);
+      }
+      break;
+    case "recover":
+    case "stagger":
+      E.t -= dt;
+      if (E.t <= 0) E.state = "approach";
+      break;
+    case "down":
+      E.t += dt;
+      break;
+  }
+  // おしあい・場外防止
+  const d2 = E.pos.distanceTo(P.pos);
+  if (d2 < 1.3 && E.state !== "down") { tmp.subVectors(E.pos, P.pos).setY(0).normalize().multiplyScalar((1.3 - d2) / 2); E.pos.add(tmp); P.pos.sub(tmp); }
+  const r = Math.hypot(E.pos.x, E.pos.z);
+  if (r > MOVE_R) E.pos.multiplyScalar(MOVE_R / r);
+}
+
+// ---------- アニメーション ----------
+function animate(dt) {
+  // プレイヤー
+  player.g.position.copy(P.pos);
+  player.g.rotation.y = P.face;
+  if (P.atk > 0) {
+    const el = .42 - P.atk;
+    player.rArm.rotation.x = el < .12 ? -.4 - el / .12 * 2.0 : el < .28 ? -2.4 + (el - .12) / .16 * 3.6 : 1.2 - (el - .28) / .14 * 1.6;
+  } else player.rArm.rotation.x += (-.4 - player.rArm.rotation.x) * Math.min(1, dt * 12);
+  const shieldTarget = P.guard ? .45 : 0;
+  player.lArm.position.x += ((P.guard ? -.15 : -.47) - player.lArm.position.x) * Math.min(1, dt * 14);
+  player.lArm.rotation.y += (shieldTarget - player.lArm.rotation.y) * Math.min(1, dt * 14);
+  player.g.position.y = P.dodge > 0 ? Math.sin((.3 - P.dodge) / .3 * Math.PI) * .35 : 0;
+  player.g.rotation.z = P.dodge > 0 ? Math.sin((.3 - P.dodge) / .3 * Math.PI * 2) * .5 : 0;
+  flash(player, P.hurt > 0, 0xFF4040);
+  pRing.position.set(P.pos.x, .02, P.pos.z);
+
+  // 敵
+  if (!E || !enemyModel) return;
+  const m = enemyModel;
+  m.g.position.copy(E.pos);
+  m.g.rotation.y = E.face;
+  if (m.kind === "glad") {
+    if (E.state === "wind") m.rArm.rotation.x += (-2.5 - m.rArm.rotation.x) * Math.min(1, dt * 10);
+    else if (E.state === "strike") m.rArm.rotation.x = -2.5 + (.22 - E.t) / .22 * 3.8;
+    else m.rArm.rotation.x += (-.4 - m.rArm.rotation.x) * Math.min(1, dt * 8);
+  } else {
+    const run = E.state === "approach" || E.state === "lunge" ? Math.sin(E.anim * (E.state === "lunge" ? 26 : 14)) * .5 : 0;
+    m.legs.forEach((l, i) => { l.rotation.x = (i % 2 ? run : -run); });
+    m.g.position.y = E.state === "lunge" ? Math.sin((.42 - E.t) / .42 * Math.PI) * .9 : 0;
+    m.g.rotation.x = E.state === "lungeWind" ? .18 : E.state === "lunge" ? -.15 : 0;
+  }
+  if (E.state === "down") {
+    m.g.rotation.z = Math.min(Math.PI / 2, E.t * 3) * (m.kind === "lion" ? 1 : -1);
+    m.g.position.y = m.kind === "lion" ? .2 : .25;
+  } else m.g.rotation.z = 0;
+  if (E.state === "stagger") m.g.rotation.x = Math.sin(E.t * 30) * .08;
+  eRing.position.set(E.pos.x, .02, E.pos.z);
+  eRing.visible = E.state !== "down";
+  alert.position.set(E.pos.x, E.def.type === "lion" ? 2.5 : 3.1, E.pos.z);
+  if (alert.visible) alert.scale.setScalar(1 + Math.sin(time * 18) * .12);
+}
+
+function updateCamera(dt) {
+  const target = new THREE.Vector3((P.pos.x + (E ? E.pos.x : 0) * .35) / 1.35, 0, (P.pos.z + (E ? E.pos.z : 0) * .35) / 1.35);
+  const narrow = stage.clientWidth < stage.clientHeight;
+  const want = new THREE.Vector3(target.x, narrow ? 13 : 10.5, target.z + (narrow ? 13 : 12));
+  camera.position.lerp(want, Math.min(1, dt * 5));
+  if (shake > 0 && !reduceMotion) { camera.position.x += rand(-.15, .15); camera.position.y += rand(-.1, .1); }
+  camera.lookAt(target.x, 1, target.z - 1);
+}
+
+// ---------- ラウンドの流れ ----------
+function showPanel(html) {
+  $("panel-box").innerHTML = html;
+  $("panel").hidden = false;
+  const b = $("panel-box").querySelector(".btn");
+  if (b) setTimeout(() => b.focus({ preventScroll: true }), 50);
+}
+function hidePanel() { $("panel").hidden = true; }
+
+function startRound(i) {
+  roundIdx = i;
+  const def = ROUNDS[i];
+  setEnemy(def);
+  P.pos.set(0, 0, 5); P.face = Math.PI; P.atk = P.dodge = P.inv = P.hurt = 0;
+  P.hp = i === 0 ? 100 : Math.min(100, P.hp + D.heal);
+  P.st = 100;
+  if (i === 0) hype = 30;
+  alert.visible = false;
+  $("round-chip").textContent = "ROUND " + (i + 1) + " / 3";
+  $("e-name").textContent = def.icon + " " + def.name;
+  renderHud();
+  mode = "intro";
+  showPanel(
+    '<span class="chip">ROUND ' + (i + 1) + ' / 3 ・ ' + D.name + '</span>' +
+    '<div class="big">' + def.icon + '</div>' +
+    '<h2>VS ' + def.name + '</h2>' +
+    (i > 0 ? '<p>体力が ' + D.heal + ' 回復した！</p>' : '<p>観客がまっているぞ！</p>') +
+    '<p class="fact"><b>豆知識</b>' + def.fact + '</p>' +
+    '<button class="btn" type="button" id="btn-fight">たたかう！</button>'
+  );
+  $("btn-fight").addEventListener("click", () => { hidePanel(); mode = "fight"; });
+}
+
+function roundWon() {
+  mode = "between";
+  if (roundIdx < ROUNDS.length - 1) {
+    showPanel(
+      '<div class="big">🎉</div><h2>' + ROUNDS[roundIdx].name + 'に勝った！</h2>' +
+      '<p>観客のもりあがり：' + Math.round(hype) + '%</p>' +
+      '<button class="btn" type="button" id="btn-next">次の試合へ</button>'
+    );
+    $("btn-next").addEventListener("click", () => startRound(roundIdx + 1));
+  } else showVictory();
+}
+
+function endButtons() {
+  return '<div class="row"><button class="btn" type="button" id="btn-retry">もう一回！</button><button class="btn sub" type="button" id="btn-diff">難易度をかえる</button></div>';
+}
+function bindEnd() {
+  $("btn-retry").addEventListener("click", () => startRound(0));
+  $("btn-diff").addEventListener("click", backToTitle);
+}
+function showVictory() {
+  mode = "end";
+  try { localStorage.setItem(BEST_KEY + "-" + diffKey, "clear"); } catch (e) {}
+  const rank = hype >= 80 ? "ローマ一の人気者" : hype >= 50 ? "観客のお気に入り" : "しぶい実力派";
+  showPanel(
+    '<div class="big">🏆</div><h2>3試合を勝ちぬいた！</h2>' +
+    '<span class="chip">' + D.name + ' ・ 称号：' + rank + '</span>' +
+    '<p>観客は総立ち！皇帝から、自由の証の<b>木の剣（ルディス）</b>がおくられた。</p>' +
+    '<p class="fact"><b>ほんとうの歴史</b>勝ちつづけた剣闘士は、木の剣「ルディス」をもらって自由の身になれることがあった。それでもお金や人気のために、また闘技場にもどる人もいたんだ。</p>' +
+    endButtons()
+  );
+  bindEnd();
+  renderBest();
+}
+function showLose() {
+  mode = "end";
+  const missio = hype >= 50;
+  showPanel(
+    '<div class="big">' + (missio ? "👍" : "😵") + '</div>' +
+    '<h2>' + (missio ? "負けた…けれど観客は「ミッシオ（助けてやれ）！」" : "負けてしまった…修行してリベンジだ！") + '</h2>' +
+    '<span class="chip">' + D.name + ' ・ ROUND ' + (roundIdx + 1) + ' で敗北</span>' +
+    '<p>' + (missio ? "もりあがる試合を見せたので、命は助けられた！" : "観客をもっともりあげると、助けてもらえるかも？") + '</p>' +
+    '<p class="fact"><b>ほんとうの歴史</b>負けた剣闘士がみんな殺されたわけではない。よく戦えば、観客や主催者の判断で助けられることも多かったよ。剣闘士は育てるのにお金がかかる、大事な存在だったんだ。</p>' +
+    endButtons()
+  );
+  bindEnd();
+}
+
+function backToTitle() {
+  mode = "title";
+  hidePanel();
+  $("screen-game").hidden = true;
+  $("screen-start").hidden = false;
+  renderBest();
+  window.scrollTo({ top: 0 });
+}
+function renderBest() {
+  for (const d in DIFFS) {
+    let v = null; try { v = localStorage.getItem(BEST_KEY + "-" + d); } catch (e) {}
+    $("best-" + d).textContent = v === "clear" ? "🏆 クリア済み" : "";
+  }
+}
+
+// ---------- ループ ----------
+let last = performance.now();
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000);
+  last = now;
+  time += dt;
+  if (mode === "fight" && E) {
+    updatePlayer(dt);
+    updateEnemy(dt);
+    hype = clamp(hype - 1.2 * dt, 0, 100);
+    if (E.state === "down") { downT -= dt; if (downT <= 0) roundWon(); }
+  }
+  shake = Math.max(0, shake - dt);
+  if (!$("screen-game").hidden) {
+    animate(dt);
+    updateCamera(dt);
+    updateCrowd(time, mode === "end" || mode === "between" ? Math.max(hype, 70) : hype);
+    renderHud();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+document.querySelectorAll(".dbtn").forEach((b) => {
+  b.disabled = false;
+  b.addEventListener("click", () => {
+    diffKey = b.dataset.d; D = DIFFS[diffKey];
+    $("screen-start").hidden = true;
+    $("screen-game").hidden = false;
+    resize();
+    camera.position.set(0, 12, 18);
+    startRound(0);
+    $("stage").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+  });
+});
+$("loading").hidden = true;
+renderBest();
+window.__gladiatorReady = true;
+window.__glad = { P, get E() { return E; }, get mode() { return mode; }, set mode(v) { mode = v; }, input, keys, updatePlayer, updateEnemy, startRound, DIFFS, ROUNDS, setDiff: (k) => { diffKey = k; D = DIFFS[k]; }, get hype() { return hype; } };
+</script>
+</body>
+</html>
