@@ -242,7 +242,7 @@ const ROUNDS = [
     fact: "剣闘士の多くは、どれいや戦争でつかまった人たち。養成所（ルドゥス）で、毎日きびしい訓練をうけていたよ。" },
   { type: "lion", name: "ライオン", icon: "🦁", hp: 70, dmg: 16, speed: 3.6, wind: .85, rec: 1.2, range: 1.9, cd: 1.7,
     fact: "動物とのたたかいは、朝のプログラム。アフリカからライオンやヒョウ、ゾウまで船で運ばれてきたんだ。" },
-  { type: "glad", name: "チャンピオン剣闘士", icon: "🏆", tunic: 0xE8455F, crest: 0xFFFFFF, hp: 95, dmg: 15, speed: 3.1, wind: .58, rec: .75, range: 2.2, cd: 1.05, combo: 2,
+  { type: "glad", name: "チャンピオン剣闘士", icon: "🏆", tunic: 0xE8455F, crest: 0xFFFFFF, hp: 95, dmg: 15, speed: 3.1, wind: .58, rec: .75, range: 2.2, cd: 1.05, combo: 2, armor: true,
     fact: "人気の剣闘士は、今のスター選手のよう。ポンペイのかべには、剣闘士ケラドゥスを応援する落書きが残っているよ。" },
 ];
 const BEST_KEY = "gladiator-best";
@@ -453,7 +453,7 @@ function setEnemy(def) {
   if (enemyModel) scene.remove(enemyModel.g);
   enemyModel = def.type === "lion" ? makeLion() : makeGladiator(def.tunic, def.crest, 0x2F6FB8);
   scene.add(enemyModel.g);
-  E = { def, pos: new THREE.Vector3(0, 0, -5), face: 0, hp: def.hp * D.ehp, max: def.hp * D.ehp, state: "approach", t: 0, cd: 1.2, combo: 0, hitDone: false, dir: new THREE.Vector3(), circle: Math.random() < .5 ? 1 : -1, anim: 0 };
+  E = { def, pos: new THREE.Vector3(0, 0, -5), face: 0, hp: def.hp * D.ehp, max: def.hp * D.ehp, state: "approach", t: 0, cd: 1.2, combo: 0, hitDone: false, dir: new THREE.Vector3(), circle: Math.random() < .5 ? 1 : -1, anim: 0, sImm: 0, recent: 0, recentT: 0 };
 }
 
 // ---------- 入力 ----------
@@ -528,9 +528,13 @@ function hitEnemy() {
   let label = null, hc = "#FF9F1C";
   if (E.state === "wind" || E.state === "lungeWind") {
     dmg *= 1.4; label = "カウンター！"; addHype(14);
-    if (E.def.type !== "lion" || E.state === "lungeWind") { E.state = "stagger"; E.t = .5; alert.visible = false; flash(enemyModel, false); }
+    // よろめくのは2.5秒に1回まで。チャンピオンは「やさしい」以外ではよろめかない
+    const armored = E.def.armor && diffKey !== "easy";
+    if (E.sImm <= 0 && !armored) { E.state = "stagger"; E.t = .5; E.sImm = 2.5; alert.visible = false; flash(enemyModel, false); }
   } else if (E.state === "recover" || E.state === "stagger") { addHype(7); }
   else addHype(5);
+  // 立て続けに3発うけたら、すぐ反撃してくる
+  E.recent += 1; E.recentT = 1.6;
   dmg = Math.round(dmg);
   E.hp -= dmg;
   tmp.subVectors(E.pos, P.pos).setY(0).normalize().multiplyScalar(.6);
@@ -616,6 +620,15 @@ function updateEnemy(dt) {
   const toP = facingTo(E.pos, P.pos);
   E.cd -= dt;
   E.anim += dt;
+  E.sImm -= dt;
+  E.recentT -= dt; if (E.recentT <= 0) E.recent = 0;
+  if (E.recent >= 3 && (E.state === "approach" || E.state === "recover" || E.state === "stagger")) {
+    E.recent = 0;
+    if (def.type === "lion") { E.state = "lungeWind"; E.t = .4 * D.ewind; }
+    else { E.state = "wind"; E.t = .38 * D.ewind; E.combo = 1; }
+    alert.visible = true; flash(enemyModel, true);
+    pop(E.pos, "反撃！", "#B23A48");
+  }
   switch (E.state) {
     case "approach": {
       E.face += angDiff(toP, E.face) * Math.min(1, dt * 8);
